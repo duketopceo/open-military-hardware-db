@@ -3,61 +3,53 @@
 @tailwind utilities;
 
 /*
- * OMHDB Intelligence Console
- * "Liquid glass meets mid-1960s technical blueprint"
+ * OMHDB reference interface
  *
- * Blueprint base: deep navy-blue (#0a1628 → #101d33)
- * Line work: off-white with low opacity
- * Glass: semi-transparent white panels with blur
- * Accent: warm amber for active/highlight states
- * Typography: Share Tech Mono (data) + Barlow Condensed (UI)
+ * A dark reading room for a cited hardware archive: warm charcoal surfaces,
+ * bone text, hairline rules, and a single rust accent. Data is set in Plex Mono;
+ * headings use Newsreader to separate editorial hierarchy from working UI.
  */
 
 :root {
-  /* Blueprint palette */
-  --bp-base: 215 55% 10%;
-  --bp-base-hex: #0a1628;
-  --bp-deep: 215 50% 8%;
-  --bp-surface: 215 45% 13%;
-  --bp-surface-2: 215 40% 16%;
-  --bp-line: 210 30% 35%;
-  --bp-line-faint: 210 25% 22%;
-  --bp-text: 210 15% 85%;
-  --bp-text-muted: 210 15% 55%;
-  --bp-text-faint: 210 12% 45%;
+  --bp-base: 60 5% 8%;
+  --bp-base-hex: #151613;
+  --bp-deep: 60 6% 6%;
+  --bp-surface: 60 6% 11%;
+  --bp-surface-2: 60 6% 15%;
+  --bp-line: 52 8% 28%;
+  --bp-line-faint: 55 7% 20%;
+  --bp-text: 48 24% 88%;
+  --bp-text-muted: 45 10% 64%;
+  --bp-text-faint: 45 8% 56%;
 
-  /* Accent — warm amber for highlights */
-  --bp-accent: 38 90% 58%;
-  --bp-accent-dim: 38 60% 40%;
-  --bp-accent-text: 38 95% 70%;
+  --bp-accent: 18 58% 59%;
+  --bp-accent-dim: 18 42% 38%;
+  --bp-accent-text: 24 75% 72%;
 
-  /* Status colors */
-  --bp-green: 142 50% 45%;
-  --bp-red: 0 55% 50%;
-  --bp-cyan: 190 65% 50%;
-  --bp-orange: 25 80% 55%;
+  --bp-green: 103 22% 56%;
+  --bp-red: 5 42% 62%;
+  --bp-cyan: 195 25% 58%;
+  --bp-orange: 30 55% 60%;
 
-  /* Glass tokens */
-  --glass-bg: rgba(255, 255, 255, 0.04);
-  --glass-bg-hover: rgba(255, 255, 255, 0.07);
-  --glass-bg-active: rgba(255, 255, 255, 0.10);
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --glass-border-active: rgba(255, 255, 255, 0.15);
-  --glass-blur: 12px;
-  --glass-blur-heavy: 20px;
+  --glass-bg: hsl(var(--bp-surface));
+  --glass-bg-hover: hsl(var(--bp-surface-2));
+  --glass-bg-active: hsl(var(--bp-surface-2));
+  --glass-border: hsl(var(--bp-line-faint));
+  --glass-border-active: hsl(var(--bp-line));
+  --glass-blur: 0px;
+  --glass-blur-heavy: 0px;
 
-  /* Shadcn mappings */
   --background: var(--bp-base);
   --foreground: var(--bp-text);
   --border: var(--bp-line-faint);
   --card: var(--bp-surface);
   --card-foreground: var(--bp-text);
   --card-border: var(--bp-line-faint);
-  --popover: var(--bp-surface);
+  --popover: var(--bp-surface-2);
   --popover-foreground: var(--bp-text);
   --popover-border: var(--bp-line);
   --primary: var(--bp-accent);
-  --primary-foreground: 215 55% 10%;
+  --primary-foreground: 60 8% 8%;
   --secondary: var(--bp-surface-2);
   --secondary-foreground: var(--bp-text);
   --muted: var(--bp-surface-2);
@@ -65,30 +57,30 @@
   --accent: var(--bp-surface-2);
   --accent-foreground: var(--bp-text);
   --destructive: var(--bp-red);
-  --destructive-foreground: 0 0% 98%;
+  --destructive-foreground: 48 24% 94%;
   --input: var(--bp-line-faint);
   --ring: var(--bp-accent);
   --sidebar: var(--bp-deep);
   --sidebar-foreground: var(--bp-text);
   --sidebar-border: var(--bp-line-faint);
   --sidebar-primary: var(--bp-accent);
-  --sidebar-primary-foreground: 215 55% 10%;
+  --sidebar-primary-foreground: 60 8% 8%;
   --sidebar-accent: var(--bp-surface);
   --sidebar-accent-foreground: var(--bp-text);
   --sidebar-ring: var(--bp-accent);
-  --chart-1: var(--bp-accent);
-  --chart-2: var(--bp-cyan);
-  --chart-3: var(--bp-green);
-  --chart-4: var(--bp-red);
-  --chart-5: var(--bp-orange);
+  --chart-1: 18 58% 55%;
+  --chart-2: 203 27% 60%;
+  --chart-3: 103 22% 56%;
+  --chart-4: 5 42% 62%;
+  --chart-5: 32 51% 62%;
 
-  --font-sans: "Barlow Condensed", system-ui, -apple-system, sans-serif;
-  --font-mono: "Share Tech Mono", "SF Mono", "Cascadia Code", monospace;
-  --radius: 0.25rem;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", "SF Mono", "Cascadia Code", monospace;
+  --radius: 2px;
   --spacing: 0.25rem;
   --tracking-normal: 0em;
 
-  /* Override shadow tokens — we use glow, not shadow */
   --shadow-2xs: none;
   --shadow-xs: none;
   --shadow-sm: none;
@@ -98,15 +90,13 @@
   --shadow-xl: none;
   --shadow-2xl: none;
 
-  /* Elevation system */
-  --button-outline: rgba(255,255,255, .08);
-  --badge-outline: rgba(255,255,255, .06);
-  --elevate-1: rgba(255,255,255, .03);
-  --elevate-2: rgba(255,255,255, .06);
+  --button-outline: hsl(var(--bp-line-faint));
+  --badge-outline: hsl(var(--bp-line-faint));
+  --elevate-1: hsl(var(--bp-surface));
+  --elevate-2: hsl(var(--bp-surface-2));
   --opaque-button-border-intensity: 6;
 
-  /* Border fallbacks for shadcn */
-  --sidebar-primary-border: hsl(var(--bp-accent));
+  --sidebar-primary-border: hsl(var(--bp-line-faint));
   --sidebar-accent-border: hsl(var(--bp-line-faint));
   --primary-border: hsl(var(--bp-accent));
   --secondary-border: hsl(var(--bp-line-faint));
@@ -115,9 +105,8 @@
   --destructive-border: hsl(var(--bp-red));
 }
 
-/* No light mode — this is always dark (intelligence console) */
 .dark {
-  /* Identical to :root — single-theme app */
+  color-scheme: dark;
 }
 
 @layer base {
@@ -125,75 +114,77 @@
     @apply border-border;
   }
 
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+  }
+
   body {
     @apply font-sans antialiased;
-    background-color: hsl(var(--bp-base));
+    background: hsl(var(--bp-base));
     color: hsl(var(--bp-text));
+    font-size: 14px;
+    line-height: 1.5;
+    overflow: hidden;
+  }
+
+  ::selection {
+    background: hsl(var(--bp-accent) / 0.38);
+    color: hsl(var(--bp-text));
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--bp-accent));
+    outline-offset: 2px;
   }
 }
 
-/* ─── Full-viewport shell ─── */
-html, body, #root {
-  height: 100%;
-  overflow: hidden;
-  margin: 0;
-}
-
-/* ─── Blueprint grid background ─── */
 .bp-grid {
-  position: relative;
-  background-color: hsl(var(--bp-base));
-  background-image:
-    /* Major grid lines */
-    linear-gradient(rgba(100, 140, 190, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(100, 140, 190, 0.06) 1px, transparent 1px),
-    /* Minor grid lines */
-    linear-gradient(rgba(100, 140, 190, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(100, 140, 190, 0.025) 1px, transparent 1px);
-  background-size:
-    120px 120px,
-    120px 120px,
-    24px 24px,
-    24px 24px;
+  background: hsl(var(--bp-base));
 }
 
-/* ─── Liquid glass surfaces ─── */
+/* Flat archival panels. Kept under the existing class names to avoid churn. */
 .glass {
-  background: var(--glass-bg);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  border: 1px solid var(--glass-border);
+  background: hsl(var(--bp-surface));
+  border: 1px solid hsl(var(--bp-line-faint));
   border-radius: var(--radius);
 }
 
 .glass-hover:hover {
-  background: var(--glass-bg-hover);
-  border-color: var(--glass-border-active);
+  background: hsl(var(--bp-surface-2));
+  border-color: hsl(var(--bp-line));
 }
 
 .glass-active,
 .glass-active:hover {
-  background: var(--glass-bg-active);
-  border-color: var(--glass-border-active);
+  background: hsl(var(--bp-surface-2));
+  border-color: hsl(var(--bp-line));
 }
 
 .glass-heavy {
-  background: rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(var(--glass-blur-heavy));
-  -webkit-backdrop-filter: blur(var(--glass-blur-heavy));
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: hsl(var(--bp-surface-2));
+  border: 1px solid hsl(var(--bp-line));
+  border-radius: var(--radius);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
 }
 
-/* ─── Intel-style typography ─── */
 .tabular-nums {
   font-variant-numeric: tabular-nums lining-nums;
+}
+
+.font-serif {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.015em;
 }
 
 .label-caps {
   font-size: 0.6875rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: hsl(var(--bp-text-muted));
 }
 
@@ -204,95 +195,80 @@ html, body, #root {
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* ─── Tag chips (glass tabs) ─── */
 .tag-chip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 8px;
+  padding: 2px 7px;
   font-size: 0.6875rem;
   font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  border-radius: 3px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-transform: none;
+  border-radius: 2px;
+  background: transparent;
+  border: 1px solid hsl(var(--bp-line-faint));
   color: hsl(var(--bp-text-muted));
-  transition: all 120ms ease-out;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
   cursor: pointer;
   white-space: nowrap;
 }
 
 .tag-chip:hover {
-  background: var(--glass-bg-hover);
-  border-color: var(--glass-border-active);
+  background: hsl(var(--bp-surface-2));
+  border-color: hsl(var(--bp-line));
   color: hsl(var(--bp-text));
 }
 
 .tag-chip.active {
-  background: rgba(var(--bp-accent), 0.12);
-  border-color: hsl(var(--bp-accent) / 0.3);
+  background: hsl(var(--bp-accent) / 0.15);
+  border-color: hsl(var(--bp-accent) / 0.45);
   color: hsl(var(--bp-accent-text));
 }
 
-/* ─── Scrollbar styling ─── */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
   background: hsl(var(--bp-line-faint));
-  border-radius: 3px;
+  border: 2px solid hsl(var(--bp-base));
+  border-radius: 6px;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: hsl(var(--bp-line));
 }
 
-/* ─── Micro-animations ─── */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.animate-in {
-  animation: fadeIn 200ms ease-out both;
-}
-
-/* Stagger children */
+/* Working surfaces load in place; no staged page entrance. */
+.animate-in,
 .stagger-in > * {
-  animation: fadeIn 200ms ease-out both;
+  animation: none;
 }
-.stagger-in > *:nth-child(1) { animation-delay: 0ms; }
-.stagger-in > *:nth-child(2) { animation-delay: 30ms; }
-.stagger-in > *:nth-child(3) { animation-delay: 60ms; }
-.stagger-in > *:nth-child(4) { animation-delay: 90ms; }
-.stagger-in > *:nth-child(5) { animation-delay: 120ms; }
 
-/* ─── Dense table styling ─── */
 .intel-table {
   width: 100%;
   border-collapse: collapse;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .intel-table thead th {
   position: sticky;
   top: 0;
   z-index: 5;
-  padding: 6px 10px;
+  padding: 8px 10px;
   text-align: left;
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.015em;
+  text-transform: none;
   color: hsl(var(--bp-text-muted));
   background: hsl(var(--bp-surface));
-  border-bottom: 1px solid hsl(var(--bp-line-faint));
+  border-bottom: 1px solid hsl(var(--bp-line));
   cursor: pointer;
   user-select: none;
   white-space: nowrap;
@@ -303,22 +279,21 @@ html, body, #root {
 }
 
 .intel-table tbody tr {
-  border-bottom: 1px solid hsl(var(--bp-line-faint) / 0.4);
-  transition: background 80ms ease-out;
+  border-bottom: 1px solid hsl(var(--bp-line-faint) / 0.65);
+  transition: background-color 100ms ease-out;
   cursor: pointer;
 }
 
 .intel-table tbody tr:hover {
-  background: var(--glass-bg-hover);
+  background: hsl(var(--bp-surface-2));
 }
 
 .intel-table tbody tr.selected {
-  background: var(--glass-bg-active);
-  border-color: hsl(var(--bp-accent) / 0.2);
+  background: hsl(var(--bp-accent) / 0.1);
 }
 
 .intel-table tbody td {
-  padding: 7px 10px;
+  padding: 8px 10px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -326,7 +301,6 @@ html, body, #root {
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* ─── Timeline strip ─── */
 .timeline-strip {
   position: relative;
   height: 20px;
@@ -337,8 +311,8 @@ html, body, #root {
   position: absolute;
   top: 8px;
   height: 3px;
-  border-radius: 1.5px;
-  background: hsl(var(--bp-accent) / 0.6);
+  border-radius: 1px;
+  background: hsl(var(--bp-accent) / 0.75);
   min-width: 4px;
 }
 
@@ -350,7 +324,6 @@ html, body, #root {
   background: hsl(var(--bp-text-muted) / 0.5);
 }
 
-/* ─── Elevation utilities ─── */
 @layer utilities {
   input[type="search"]::-webkit-search-cancel-button {
     @apply hidden;
@@ -358,39 +331,4 @@ html, body, #root {
 
   .no-default-hover-elevate {}
   .no-default-active-elevate {}
-
-  .toggle-elevate::before,
-  .toggle-elevate-2::before {
-    content: "";
-    pointer-events: none;
-    position: absolute;
-    inset: 0px;
-    border-radius: inherit;
-    z-index: -1;
-  }
-
-  .toggle-elevate.toggle-elevated::before {
-    background-color: var(--elevate-2);
-  }
-
-  .hover-elevate:not(.no-default-hover-elevate),
-  .active-elevate:not(.no-default-active-elevate) {
-    position: relative;
-    z-index: 0;
-  }
-
-  .hover-elevate:not(.no-default-hover-elevate)::after,
-  .active-elevate:not(.no-default-active-elevate)::after {
-    content: "";
-    pointer-events: none;
-    position: absolute;
-    inset: 0px;
-    border-radius: inherit;
-    z-index: 999;
-  }
-
-  .hover-elevate:hover:not(.no-default-hover-elevate)::after,
-  .active-elevate:active:not(.no-default-active-elevate)::after {
-    background-color: var(--elevate-1);
-  }
 }

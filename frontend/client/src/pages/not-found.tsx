@@ -1,26 +1,19 @@
 import { Link } from "wouter";
-import { AlertCircle, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <div className="h-full w-full flex items-center justify-center bp-grid">
-      <div className="glass rounded p-8 max-w-sm text-center space-y-4 animate-in">
-        <AlertCircle className="w-8 h-8 text-[hsl(var(--bp-accent))] mx-auto opacity-60" />
-        <div>
-          <h1 className="text-sm font-semibold tracking-[0.15em] text-[hsl(var(--bp-text))] mb-1">
-            SIGNAL NOT FOUND
-          </h1>
-          <p className="text-[11px] text-[hsl(var(--bp-text-muted))] font-mono">
-            404 // REQUESTED RESOURCE UNAVAILABLE
-          </p>
-        </div>
-        <Link href="/">
-          <span className="inline-flex items-center gap-1.5 text-[10px] font-mono text-[hsl(var(--bp-accent-text))] hover:underline cursor-pointer tracking-wide">
-            <ArrowLeft className="w-3 h-3" />
-            RETURN TO EXPLORER
-          </span>
-        </Link>
-      </div>
+    <div className="flex h-full w-full flex-col items-center justify-center px-6 text-center">
+      <p className="font-mono text-xs text-[hsl(var(--bp-text-faint))]">404</p>
+      <h1 className="mt-2 font-serif text-[32px] text-[hsl(var(--bp-text))]">Page not found</h1>
+      <p className="mt-2 max-w-sm text-sm text-[hsl(var(--bp-text-muted))]">
+        The requested record or page does not exist in this archive.
+      </p>
+      <Link href="/">
+        <span className="mt-5 inline-flex cursor-pointer items-center gap-1.5 text-sm text-[hsl(var(--bp-accent-text))] underline-offset-4 hover:underline">
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to overview
+        </span>
+      </Link>
     </div>
   );
 }
