@@ -15,7 +15,7 @@ FROM python:3.12-slim
 
 LABEL maintainer="Open Military Hardware DB <https://github.com/duketopceo/open-military-hardware-db>"
 LABEL description="REST API for the Open Military Hardware Database"
-LABEL version="2.1.0"
+LABEL version="4.0.0"
 
 WORKDIR /app
 
