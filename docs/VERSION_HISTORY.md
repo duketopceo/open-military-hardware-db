@@ -2,7 +2,7 @@
 
 > Definitive version-by-version record from V0.0 through V5.0.
 > Each version builds on the last. Every version ships working code.
-> Last updated: V3.0 complete (2026-04-01).
+> Last updated: V4.0 complete (2026-12-29). Current release notes live in [CHANGELOG.md](../CHANGELOG.md); this file keeps the early record and planning notes.
 
 ---
 
@@ -23,7 +23,8 @@
 | **V2.5** | SIPRI Integration + Enterprise Hardening | Complete | SIPRI data staged, UI improvements, production deployment, enterprise standards (CI/CD, CHANGELOG, SECURITY, CONTRIBUTING, structured logging) |
 | **V3.0** | Global Data | Complete | SIPRI database integration — 4 new tables (8,173 expenditure records, 271 companies, 2,219 revenue records, 3,006 transfers), 4 API endpoints, analytics charts |
 | **V3.1** | Intelligence | Planned | Vector embeddings, semantic search API, RAG pipeline with Ollama |
-| **V4.0** | Experience | Planned | Advanced frontend features: interactive data visualizations, SIPRI charts, conflict maps, AI search chat |
+| **V4.0** | Historical Archive Rewrite | Complete | 292 platforms (1903–present, 7 eras, 4 domains), 906 citations, curated pipeline, coverage/timeline/facets/lenses/eras APIs, Overview/Explorer/Timeline/Coverage/Platform/Analytics/Compare UI — see [COVERAGE.md](COVERAGE.md) and [V4_IMPLEMENTATION.md](V4_IMPLEMENTATION.md) |
+| **V4.0 (old plan)** | Experience | Superseded | Earlier frontend wish list; showcase pages, SIPRI charts, and coverage UI shipped in the rewrite above |
 | **V4.1** | Deployment | Planned | Self-hosted production: Docker Compose, Cloudflare proxy, monitoring, backups |
 | **V5.0** | Community | Planned | Auth, user contributions, moderation queue, public API keys |
 

@@ -1,5 +1,7 @@
 # Open Military Hardware Database - Version Roadmap
 
+> Historical planning document from before V3.0. The canonical current roadmap is [ROADMAP.md](../ROADMAP.md); shipped changes are recorded in [CHANGELOG.md](../CHANGELOG.md). Links and scope below are kept for reference only.
+
 > A comprehensive roadmap for building an intelligent, AI-powered military hardware knowledge system using 100% open-source technologies.
 
 ---

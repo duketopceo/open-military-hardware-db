@@ -5,6 +5,38 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Version numbering follows the project's own V0.0–V5.0 scheme documented in [docs/VERSION_HISTORY.md](docs/VERSION_HISTORY.md).
 
+## [4.0.0] - 2026-12-29
+
+### Added
+- **Historical archive dataset** — 292 platforms from 1903 to 2031 (projected), up from 165: 127 curated additions in `data/curated/v4_historical_additions.py` with Wikipedia + Wikidata citations resolved into `data/curated/wikidata_cache.json`
+- **Seven-era taxonomy** — `eras` table (`pioneer`, `wwi`, `interwar`, `wwii`, `cold-war`, `post-cold-war`, `modern`) and `role_types` lookup table in `schemas/003_seed_enums.sql`
+- **New platform fields** — `retired_year`, `expected_service_year`, `role_type`, `era_id`, `tags_json`, `data_notes`; supporting indexes in `schemas/002_create_indexes.sql`
+- **Migration script** — `scripts/migrate_v4_dataset.py` merges legacy + curated data, normalizes statuses and dates, and rewrites JSON/CSV/SQLite exports (`--check` validates only)
+- **New API endpoints** — `/api/v1/coverage` (scope contract, era × domain matrix, citation integrity, data quality), `/api/v1/timeline`, `/api/v1/lenses`, `/api/v1/facets`, `/api/v1/eras`
+- **New frontend pages** — Overview (`/`), Timeline (`/timeline`), Coverage (`/coverage`), Platform record (`/platform/:id`); Explorer, Analytics, and Compare updated around the new taxonomy
+- **v4 contract tests** — `tests/test_v4.py` enforces scope floors, citation minimums, taxonomy validity, timeline ordering, facet sums, and SIPRI presence
+- **Docs** — `docs/COVERAGE.md`, `docs/V4_IMPLEMENTATION.md`, implementation plan at `docs/plans/2026-12-29-v4-historical-rewrite.md`
+
+### Changed
+- **Platform query API** — added `era`, `tag`, `has_sources` filters; extended sort fields; limit ceiling raised to 500; responses include role, era, service years, tags, data notes
+- **Stats API** — added subcategories, reference decades, tags, role types, named eras, and average sources per platform
+- **Exports** — `scripts/exporters/export_all.py` now reloads SIPRI tables after rebuilding SQLite instead of dropping them
+- **Frontend** — routes moved to `/`, `/explorer`, `/timeline`, `/coverage`, `/platform/:id`, `/stats`, `/compare`; detail pages read `source_url`; analytics charts show era/decade labels and SIPRI data; compare shows era, role, and retirement rows
+- **API version** bumped to 4.0.0
+
+### Fixed
+- Platform detail pages referenced `source.url` instead of `source_url`, leaving source links empty
+- Status chip and compare logic checked legacy `active` status instead of `active_service`
+- Analytics status legend overlapped and era axis labels were truncated
+- SIPRI tables were lost after re-running the export pipeline
+
+### Data
+- 906 citations across 292 platforms (min 2, average 3.10, 157 with 3+); 886 distinct URLs, 105 hosts
+- Domains: air 87, land 97, sea 54, munition 54
+- Eras: pioneer 10, wwi 9, interwar 13, wwii 29, cold-war 93, post-cold-war 73, modern 65
+- Pre-1946 platforms: 61; origin countries: 18 (US 158, non-US 134)
+- 166 countries in SIPRI expenditure data as loaded; 8,173 expenditure rows, 271 companies, 2,219 revenue rows, 3,006 transfers
+
 ## [3.0.0] - 2026-04-01
 
 ### Added
