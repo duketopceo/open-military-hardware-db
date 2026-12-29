@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, useMemo, useRef, useEffect } from "react";
-import { useSearch } from "wouter";
+import { useSearch, Link } from "wouter";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -9,8 +9,8 @@ import {
   DollarSign, Swords, Globe, BookOpen, Factory, ChevronRight
 } from "lucide-react";
 import { MILITARY_ICONS, SUBCATEGORY_ICONS, MissileIcon } from "@/components/MilitaryIcons";
-import type { PlatformListResponse, PlatformDetail } from "@/lib/api";
-import { categoryConfig, statusConfig, countryFlag } from "@/lib/api";
+import type { PlatformListResponse, PlatformDetail, FacetsResponse } from "@/lib/api";
+import { statusConfig, roleTypeConfig, countryFlag, formatYear } from "@/lib/api";
 import { AppShell } from "@/components/AppShell";
 
 const CATEGORY_ICONS = MILITARY_ICONS;
@@ -58,11 +58,26 @@ function DetailPanel({ platform }: { platform: PlatformDetail }) {
           )}
           <span className="tag-chip">{countryFlag(platform.country_of_origin)} {platform.country_of_origin}</span>
           <span className="tag-chip">{platform.category_id}</span>
-          {(platform as any).role_type && (
-            <span className="tag-chip">{(platform as any).role_type.toUpperCase()}</span>
+          {platform.role_type && (
+            <span className="tag-chip">{roleTypeConfig[platform.role_type]?.label.toUpperCase() ?? platform.role_type.toUpperCase()}</span>
           )}
-          {platform.status_id && <span className="tag-chip">{platform.status_id.replace(/_/g, " ")}</span>}
+          {platform.status_id && (
+            <span
+              className="tag-chip"
+              style={{
+                borderColor: statusConfig[platform.status_id]?.color,
+                color: statusConfig[platform.status_id]?.color,
+              }}
+            >
+              {(statusConfig[platform.status_id]?.label ?? platform.status_id.replace(/_/g, " ")).toUpperCase()}
+            </span>
+          )}
         </div>
+        <Link href={`/platform/${platform.platform_id}`}>
+          <span className="tag-chip active inline-flex items-center gap-1 cursor-pointer mt-2" data-testid="link-full-record">
+            FULL RECORD <ChevronRight className="w-2.5 h-2.5" />
+          </span>
+        </Link>
       </div>
 
       {platform.description && (
@@ -70,21 +85,27 @@ function DetailPanel({ platform }: { platform: PlatformDetail }) {
       )}
 
       {/* Timeline strip */}
-      {platform.entered_service_year && (
+      {(platform.entered_service_year || platform.expected_service_year) && (
         <div>
-          <p className="label-caps mb-1">Service timeline</p>
+          <p className="label-caps mb-1">
+            Service timeline · {formatYear(platform.entered_service_year ?? platform.expected_service_year)}
+            {!platform.entered_service_year && " (projected)"}
+            {platform.retired_year ? `–${platform.retired_year}` : ""}
+          </p>
           <div className="timeline-strip">
             <div
               className="timeline-bar"
               style={{
-                left: `${Math.max(0, ((platform.entered_service_year - 1940) / 90) * 100)}%`,
-                right: platform.status_id === "retired" ? "30%" : "2%",
+                left: `${Math.min(98, Math.max(0, (((platform.entered_service_year ?? platform.expected_service_year ?? 1900) - 1900) / 135) * 100))}%`,
+                right: platform.retired_year
+                  ? `${Math.max(2, 100 - ((platform.retired_year - 1900) / 135) * 100)}%`
+                  : "2%",
               }}
             />
             <span className="absolute top-0 text-[9px] font-mono text-[hsl(var(--bp-text-faint))]" style={{
-              left: `${Math.max(0, ((platform.entered_service_year - 1940) / 90) * 100)}%`,
+              left: `${Math.min(92, Math.max(0, (((platform.entered_service_year ?? platform.expected_service_year ?? 1900) - 1900) / 135) * 100))}%`,
             }}>
-              {platform.entered_service_year}
+              {platform.entered_service_year ?? platform.expected_service_year}
             </span>
           </div>
         </div>
@@ -204,9 +225,12 @@ function DetailPanel({ platform }: { platform: PlatformDetail }) {
           <div className="space-y-0.5">
             {platform.sources.slice(0, 5).map((s, i) => (
               <div key={i} className="text-[10px] text-[hsl(var(--bp-text-faint))]">
-                {s.source_name || s.source_type || "Source"}
-                {s.url && (
-                  <a href={s.url} target="_blank" rel="noopener noreferrer"
+                {s.source_name || "Source"}
+                {s.reliability_rating && (
+                  <span className="ml-1 text-[8px] font-mono uppercase opacity-50">{s.reliability_rating}</span>
+                )}
+                {s.source_url && (
+                  <a href={s.source_url} target="_blank" rel="noopener noreferrer"
                     className="ml-1 inline-flex items-center gap-0.5 text-[hsl(var(--bp-accent-text))] hover:underline">
                     <ExternalLink className="w-2.5 h-2.5" />
                   </a>
@@ -225,15 +249,21 @@ export default function ExplorerPage() {
   const searchString = useSearch();
   const params = new URLSearchParams(searchString);
   const urlCategory = params.get("category") || "";
+  const urlEra = params.get("era") || "";
+  const urlTag = params.get("tag") || "";
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState(urlCategory);
+  const [era, setEra] = useState(urlEra);
+  const [tag, setTag] = useState(urlTag);
 
-  // Sync URL category param to state
+  // Sync URL filter params to state
   useEffect(() => {
     setCategory(urlCategory);
+    setEra(urlEra);
+    setTag(urlTag);
     setPage(0);
-  }, [urlCategory]);
+  }, [urlCategory, urlEra, urlTag]);
   const [roleType, setRoleType] = useState("");
   const [manufacturer, setManufacturer] = useState("");
   const [sortBy, setSortBy] = useState("common_name");
@@ -246,6 +276,11 @@ export default function ExplorerPage() {
   // Fetch manufacturers list for dropdown
   const { data: manufacturers } = useQuery<{ manufacturer: string; platform_count: number; categories: string[] }[]>({
     queryKey: ["/api/v1/manufacturers"],
+  });
+
+  // Fetch facets for era pills
+  const { data: facets } = useQuery<FacetsResponse>({
+    queryKey: ["/api/v1/facets"],
   });
 
   // Close manufacturer dropdown on outside click
@@ -261,6 +296,8 @@ export default function ExplorerPage() {
     const p = new URLSearchParams();
     if (search) p.set("search", search);
     if (category) p.set("category", category);
+    if (era) p.set("era", era);
+    if (tag) p.set("tag", tag);
     if (roleType) p.set("role_type", roleType);
     if (manufacturer) p.set("manufacturer", manufacturer);
     p.set("sort_by", sortBy);
@@ -268,7 +305,7 @@ export default function ExplorerPage() {
     p.set("limit", String(PAGE_SIZE));
     p.set("offset", String(page * PAGE_SIZE));
     return p.toString();
-  }, [search, category, roleType, manufacturer, sortBy, sortOrder, page]);
+  }, [search, category, era, tag, roleType, manufacturer, sortBy, sortOrder, page]);
 
   const { data, isLoading } = useQuery<PlatformListResponse>({
     queryKey: [`/api/v1/platforms?${queryParams}`],
@@ -333,6 +370,32 @@ export default function ExplorerPage() {
 
         {/* Filter bar: Role type pills + Contractor dropdown */}
         <div className="px-3 py-1.5 border-b border-[hsl(var(--bp-line-faint)/0.5)] flex items-center gap-2 flex-wrap">
+          {/* Era pills */}
+          <span className="label-caps mr-1">Era</span>
+          {(facets?.eras ?? []).map((e) => (
+            <button
+              key={e.era_id}
+              onClick={() => { setEra(era === e.era_id ? "" : e.era_id); setPage(0); }}
+              data-testid={`filter-era-${e.era_id}`}
+              className={`tag-chip ${era === e.era_id ? "active" : ""}`}
+            >
+              {e.era_name.replace(/\s*\(.*\)$/, "").toUpperCase()}
+              <span className="ml-1 opacity-50 tabular-nums">{e.platform_count}</span>
+            </button>
+          ))}
+
+          {tag && (
+            <button
+              onClick={() => { setTag(""); setPage(0); }}
+              className="tag-chip active"
+              data-testid="filter-tag-clear"
+            >
+              #{tag} <X className="w-2.5 h-2.5 inline ml-0.5" />
+            </button>
+          )}
+
+          <div className="w-px h-4 bg-[hsl(var(--bp-line-faint))] mx-1" />
+
           {/* Role type pills */}
           <span className="label-caps mr-1">Role</span>
           {ROLE_TYPES.map((r) => (
@@ -389,9 +452,9 @@ export default function ExplorerPage() {
           </div>
 
           {/* Active filter clear */}
-          {(roleType || manufacturer) && (
+          {(roleType || manufacturer || era || tag || category) && (
             <button
-              onClick={() => { setRoleType(""); setManufacturer(""); setPage(0); }}
+              onClick={() => { setRoleType(""); setManufacturer(""); setEra(""); setTag(""); setCategory(""); setPage(0); }}
               className="text-[9px] text-[hsl(var(--bp-accent-text))] hover:underline tracking-wide ml-1"
             >
               CLEAR ALL
@@ -458,7 +521,7 @@ export default function ExplorerPage() {
                         <span className="tag-chip">{p.category_id}</span>
                       </td>
                       <td className="text-[10px] text-[hsl(var(--bp-text-faint))] uppercase tracking-wider">
-                        {(p as any).role_type || "—"}
+                        {p.role_type || "—"}
                       </td>
                       <td className="text-[hsl(var(--bp-text-muted))]">{p.manufacturer}</td>
                       <td className="text-[hsl(var(--bp-text-muted))]">{countryFlag(p.country_of_origin)} {p.country_of_origin}</td>
@@ -468,8 +531,13 @@ export default function ExplorerPage() {
                       </td>
                       <td>
                         {p.status_id && (
-                          <span className={`tag-chip ${p.status_id === "active" ? "active" : ""}`}>
-                            {p.status_id.replace(/_/g, " ")}
+                          <span
+                            className={`tag-chip ${p.status_id === "active_service" ? "active" : ""}`}
+                            style={{
+                              color: statusConfig[p.status_id]?.color,
+                            }}
+                          >
+                            {(statusConfig[p.status_id]?.label ?? p.status_id.replace(/_/g, " ")).toUpperCase()}
                           </span>
                         )}
                       </td>

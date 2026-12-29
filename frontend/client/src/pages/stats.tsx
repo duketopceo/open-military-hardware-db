@@ -92,27 +92,51 @@ export default function StatsPage() {
     value: v,
   }));
 
+  const STATUS_SHORT: Record<string, string> = {
+    "Active Service": "Active",
+    "In Production": "In Prod",
+    "Limited Service": "Limited",
+    "In Development": "In Dev",
+    "Prototype": "Prototype",
+    "Retired": "Retired",
+    "Cancelled": "Cancelled",
+  };
   const statusData = Object.entries(stats.statuses)
     .filter(([_, v]) => v > 0)
     .map(([k, v]) => ({
-      name: k.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase()),
+      name: STATUS_SHORT[k] ?? k.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase()),
       value: v,
     }));
 
+  const ERA_SHORT: Array<[string, string]> = [
+    ["Pioneer", "Pioneer"],
+    ["First World War", "WWI"],
+    ["Interwar", "Interwar"],
+    ["Second World War", "WWII"],
+    ["Cold War", "Cold War"],
+    ["Post-Cold War", "Post-CW"],
+    ["Modern", "Modern"],
+  ];
   const eraData = Object.entries(stats.eras)
     .filter(([_, v]) => v > 0)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([k, v]) => ({ name: k, value: v }));
+    .map(([k, v]) => {
+      const short = ERA_SHORT.find(([prefix]) => k.startsWith(prefix))?.[1] ?? k.replace(/\s*\(.*\)$/, "");
+      return { name: short, value: v };
+    });
+
+  const decadeData = Object.entries(stats.decades || {})
+    .sort(([a], [b]) => Number(a) - Number(b))
+    .map(([k, v]) => ({ name: `${k}s`, value: v }));
 
   const countryData = Object.entries(stats.countries)
     .sort(([, a], [, b]) => b - a)
     .slice(0, 8)
     .map(([k, v]) => ({ name: k, value: v }));
 
-  const roleData = Object.entries((stats as any).role_types || {})
+  const roleData = Object.entries(stats.role_types || {})
     .map(([k, v]) => ({
       name: k.charAt(0).toUpperCase() + k.slice(1),
-      value: v as number,
+      value: v,
     }));
 
   return (
@@ -179,10 +203,23 @@ export default function StatsPage() {
             <p className="label-caps mb-3">Platforms by era</p>
             <ResponsiveContainer width="100%" height={200}>
               <BarChart data={eraData}>
-                <XAxis dataKey="name" tick={{ fill: "hsl(210, 15%, 55%)", fontSize: 9, fontFamily: "var(--font-mono)" }} axisLine={false} tickLine={false} />
+                <XAxis dataKey="name" tick={{ fill: "hsl(210, 15%, 55%)", fontSize: 9, fontFamily: "var(--font-mono)" }} axisLine={false} tickLine={false} interval={0} />
                 <YAxis tick={{ fill: "hsl(210, 15%, 55%)", fontSize: 9, fontFamily: "var(--font-mono)" }} axisLine={false} tickLine={false} width={25} />
                 <Tooltip content={<BpTooltip />} />
                 <Bar dataKey="value" fill="hsl(38, 90%, 58%)" radius={[2, 2, 0, 0]} opacity={0.8} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* Decade */}
+          <div className="glass rounded p-3 animate-in">
+            <p className="label-caps mb-3">Platforms by reference decade</p>
+            <ResponsiveContainer width="100%" height={200}>
+              <BarChart data={decadeData}>
+                <XAxis dataKey="name" tick={{ fill: "hsl(210, 15%, 55%)", fontSize: 8, fontFamily: "var(--font-mono)" }} axisLine={false} tickLine={false} interval={0} angle={-45} textAnchor="end" height={40} />
+                <YAxis tick={{ fill: "hsl(210, 15%, 55%)", fontSize: 9, fontFamily: "var(--font-mono)" }} axisLine={false} tickLine={false} width={25} />
+                <Tooltip content={<BpTooltip />} />
+                <Bar dataKey="value" fill="hsl(190, 65%, 50%)" radius={[2, 2, 0, 0]} opacity={0.8} />
               </BarChart>
             </ResponsiveContainer>
           </div>
