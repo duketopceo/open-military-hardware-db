@@ -28,9 +28,15 @@ class PlatformSummary(BaseModel):
     country_of_origin: str
     manufacturer: str
     status_id: Optional[str] = None
+    role_type: Optional[str] = None
+    era_id: Optional[str] = None
     entered_service_year: Optional[int] = None
+    expected_service_year: Optional[int] = None
+    retired_year: Optional[int] = None
     units_built: Optional[int] = None
+    tags: list[str] = Field(default_factory=list)
     description: Optional[str] = None
+    data_notes: Optional[str] = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -62,6 +68,14 @@ class PlatformDetail(BaseModel):
     subcategory_id: Optional[str] = None
     country_of_origin: str
     manufacturer: str
+    status_id: Optional[str] = None
+    role_type: Optional[str] = None
+    era_id: Optional[str] = None
+    entered_service_year: Optional[int] = None
+    expected_service_year: Optional[int] = None
+    retired_year: Optional[int] = None
+    tags: list[str] = Field(default_factory=list)
+    data_notes: Optional[str] = None
     specifications: dict = Field(default_factory=dict)
     economics: dict = Field(default_factory=dict)
     armaments: list[dict] = Field(default_factory=list)
@@ -90,6 +104,10 @@ class StatsResponse(BaseModel):
     statuses: dict[str, int]
     eras: dict[str, int]
     role_types: dict[str, int] = {}
+    subcategories: dict[str, int] = {}
+    decades: dict[str, int] = {}
+    tags: dict[str, int] = {}
+    sources_per_platform: float = 0.0
     sipri: Optional[dict] = None
 
 
@@ -100,6 +118,7 @@ class Subcategory(BaseModel):
     category_id: str
     subcategory_name: str
     description: Optional[str] = None
+    platform_count: int = 0
 
 
 class Category(BaseModel):
@@ -210,3 +229,57 @@ class SipriStatsResponse(BaseModel):
     arms_companies: int
     revenue_records: int
     transfer_records: int
+
+
+# ── V4: Coverage, Timeline, Lenses, Facets ───────────────────────────────────
+
+class CoverageResponse(BaseModel):
+    """Measured coverage against the documented scope contract."""
+    total_platforms: int
+    date_range: dict
+    domain_coverage: list[dict]
+    era_coverage: list[dict]
+    pre_1946_platforms: int
+    era_counts: dict[str, int]
+    geography: dict
+    sources: dict
+    data_quality: dict
+    scope_statement: str
+
+
+class TimelineResponse(BaseModel):
+    """Dated platform events ordered chronologically."""
+    count: int
+    undated_count: int
+    earliest_year: Optional[int] = None
+    latest_year: Optional[int] = None
+    events: list[dict]
+
+
+class LensResponse(BaseModel):
+    """Audience-oriented entry point with featured platforms and example queries."""
+    id: str
+    title: str
+    subtitle: str
+    description: str
+    stats: list[dict]
+    featured: list[dict]
+    queries: list[dict]
+
+
+class LensesResponse(BaseModel):
+    count: int
+    lenses: list[LensResponse]
+
+
+class FacetsResponse(BaseModel):
+    """Filter facets with live counts."""
+    year_range: dict
+    categories: list[dict]
+    subcategories: list[dict]
+    countries: list[dict]
+    statuses: list[dict]
+    conflicts: list[dict]
+    eras: list[dict]
+    role_types: list[dict]
+    tags: list[dict]
