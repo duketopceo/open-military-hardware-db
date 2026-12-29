@@ -330,10 +330,22 @@ export interface SipriStatsResponse {
 }
 
 // ─── Country flag emoji from 2-letter ISO code ───
+const NON_ISO_ORIGIN_CODES = new Set(['SU', 'CS', 'YU', 'DD']);
+
+const ORIGIN_LABELS: Record<string, string> = {
+  SU: "Soviet Union",
+};
+
+export function countryLabel(code: string): string {
+  return ORIGIN_LABELS[code] ?? code;
+}
+
 export function countryFlag(code: string): string {
   if (!code || code.length !== 2) return '';
+  const upper = code.toUpperCase();
+  if (NON_ISO_ORIGIN_CODES.has(upper)) return '';
   return String.fromCodePoint(
-    ...code.toUpperCase().split('').map(c => c.charCodeAt(0) + 127397)
+    ...upper.split('').map(c => c.charCodeAt(0) + 127397)
   );
 }
 
@@ -372,28 +384,28 @@ export const countryColors: Record<string, string> = {
 
 // Category icons/colors
 export const categoryConfig: Record<string, { label: string; color: string; icon: string }> = {
-  air: { label: "Air", color: "hsl(200, 60%, 55%)", icon: "Plane" },
-  land: { label: "Land", color: "hsl(142, 45%, 42%)", icon: "Truck" },
-  sea: { label: "Sea", color: "hsl(220, 50%, 50%)", icon: "Ship" },
-  munition: { label: "Munition", color: "hsl(38, 80%, 50%)", icon: "Crosshair" },
+  air: { label: "Air", color: "hsl(195, 25%, 58%)", icon: "Plane" },
+  land: { label: "Land", color: "hsl(103, 22%, 56%)", icon: "Truck" },
+  sea: { label: "Sea", color: "hsl(212, 28%, 58%)", icon: "Ship" },
+  munition: { label: "Munition", color: "hsl(18, 58%, 55%)", icon: "Crosshair" },
 };
 
 export const statusConfig: Record<string, { label: string; color: string }> = {
-  active_service: { label: "Active Service", color: "hsl(142, 50%, 50%)" },
-  in_production: { label: "In Production", color: "hsl(160, 50%, 45%)" },
-  limited_service: { label: "Limited Service", color: "hsl(38, 80%, 50%)" },
-  prototype: { label: "Prototype", color: "hsl(262, 50%, 55%)" },
-  in_development: { label: "In Development", color: "hsl(200, 60%, 55%)" },
-  retired: { label: "Retired", color: "hsl(0, 0%, 55%)" },
-  cancelled: { label: "Cancelled", color: "hsl(0, 55%, 55%)" },
+  active_service: { label: "Active service", color: "hsl(var(--bp-green))" },
+  in_production: { label: "In production", color: "hsl(var(--bp-green))" },
+  limited_service: { label: "Limited service", color: "hsl(var(--bp-orange))" },
+  prototype: { label: "Prototype", color: "hsl(var(--bp-text-muted))" },
+  in_development: { label: "In development", color: "hsl(var(--bp-cyan))" },
+  retired: { label: "Retired", color: "hsl(var(--bp-text-faint))" },
+  cancelled: { label: "Cancelled", color: "hsl(var(--bp-red))" },
 };
 
 export const roleTypeConfig: Record<string, { label: string; color: string }> = {
   offensive: { label: "Offensive", color: "hsl(var(--bp-red))" },
   defensive: { label: "Defensive", color: "hsl(var(--bp-cyan))" },
-  dual: { label: "Dual-Purpose", color: "hsl(var(--bp-accent))" },
+  dual: { label: "Dual-purpose", color: "hsl(var(--bp-accent))" },
   support: { label: "Support", color: "hsl(var(--bp-green))" },
-  intelligence: { label: "Intelligence/ISR", color: "hsl(var(--bp-orange))" },
+  intelligence: { label: "Intelligence and ISR", color: "hsl(var(--bp-orange))" },
 };
 
 export const DOMAIN_ORDER = ["air", "land", "sea", "munition"] as const;

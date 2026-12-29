@@ -1,69 +1,81 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearch } from "wouter";
 import { useMemo, useState } from "react";
-import { Clock, ExternalLink, X } from "lucide-react";
+import { ExternalLink, X } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { FighterJetIcon, TankIcon, WarshipIcon, MissileIcon } from "@/components/MilitaryIcons";
 import type { TimelineResponse, TimelineEvent, FacetsResponse } from "@/lib/api";
-import { countryFlag } from "@/lib/api";
+import { countryFlag, countryLabel } from "@/lib/api";
 
 const CATEGORY_META: Record<string, { label: string; icon: React.ElementType; color: string }> = {
-  air: { label: "Air", icon: FighterJetIcon, color: "hsl(200 60% 55%)" },
-  land: { label: "Land", icon: TankIcon, color: "hsl(142 45% 45%)" },
-  sea: { label: "Sea", icon: WarshipIcon, color: "hsl(220 50% 60%)" },
-  munition: { label: "Munition", icon: MissileIcon, color: "hsl(38 80% 55%)" },
+  air: { label: "Air", icon: FighterJetIcon, color: "hsl(203 27% 60%)" },
+  land: { label: "Land", icon: TankIcon, color: "hsl(103 22% 56%)" },
+  sea: { label: "Sea", icon: WarshipIcon, color: "hsl(219 24% 62%)" },
+  munition: { label: "Munition", icon: MissileIcon, color: "hsl(32 51% 62%)" },
 };
 
 const BASIS_LABEL: Record<string, string> = {
-  entered_service: "SERVICE ENTRY",
-  expected_service: "PROJECTED",
-  first_flight: "FIRST FLIGHT",
+  entered_service: "Service entry",
+  expected_service: "Projected",
+  first_flight: "First flight",
 };
 
 function decadeOf(year: number): number {
   return Math.floor(year / 10) * 10;
 }
 
-function EventCard({ event }: { event: TimelineEvent }) {
+function EventRow({ event }: { event: TimelineEvent }) {
   const meta = CATEGORY_META[event.category_id];
-  const Icon = meta?.icon ?? Clock;
+  const Icon = meta?.icon ?? MissileIcon;
   return (
     <Link href={`/platform/${event.platform_id}`}>
-      <div className="glass glass-hover rounded p-3 cursor-pointer relative" data-testid={`timeline-${event.platform_id}`}>
-        <div className="flex items-start gap-3">
-          <div className="flex flex-col items-center w-12 flex-shrink-0">
-            <span className="data-mono text-base text-[hsl(var(--bp-accent-text))] leading-none">{event.year}</span>
-            <span className="text-[8px] font-mono tracking-wider text-[hsl(var(--bp-text-faint))] mt-1 text-center leading-tight">
+      <article
+        className="cursor-pointer border-b border-[hsl(var(--bp-line-faint))] py-3.5 transition-colors hover:bg-[hsl(var(--bp-surface))]"
+        data-testid={`timeline-${event.platform_id}`}
+      >
+        <div className="flex items-start gap-3.5">
+          <div className="w-14 flex-shrink-0 text-right">
+            <p className="font-mono text-sm tabular-nums text-[hsl(var(--bp-accent-text))]">{event.year}</p>
+            <p className="mt-0.5 text-[11px] leading-tight text-[hsl(var(--bp-text-faint))]">
               {BASIS_LABEL[event.basis] ?? event.basis}
-            </span>
+            </p>
           </div>
-          <div className="w-px self-stretch" style={{ background: `linear-gradient(${meta?.color ?? "hsl(var(--bp-accent))"}, transparent)` }} />
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <Icon className="w-3.5 h-3.5 flex-shrink-0" style={{ color: meta?.color }} />
-              <span className="text-[12px] font-semibold text-[hsl(var(--bp-text))]">{event.common_name}</span>
-              <span className="text-[10px] font-mono text-[hsl(var(--bp-text-faint))]">
-                {countryFlag(event.country_of_origin)} {event.country_of_origin}
+          <span className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full" style={{ background: meta?.color ?? "hsl(var(--bp-accent))" }} />
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+              <Icon className="h-3.5 w-3.5 flex-shrink-0" style={{ color: meta?.color }} />
+              <h3 className="text-sm font-semibold text-[hsl(var(--bp-text))]">{event.common_name}</h3>
+              <span className="text-xs text-[hsl(var(--bp-text-faint))]">
+                {countryFlag(event.country_of_origin)} {countryLabel(event.country_of_origin)}
               </span>
               {event.retired_year && (
-                <span className="tag-chip">RETIRED {event.retired_year}</span>
+                <span className="text-xs text-[hsl(var(--bp-text-faint))]">
+                  Retired {event.retired_year}
+                </span>
               )}
-              {event.role_type && <span className="tag-chip">{event.role_type.toUpperCase()}</span>}
+              {event.role_type && (
+                <span className="text-xs text-[hsl(var(--bp-text-faint))]">
+                  {event.role_type.replace(/_/g, " ")}
+                </span>
+              )}
             </div>
-            <p className="text-[10px] text-[hsl(var(--bp-text-muted))] mt-1" style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
+            <p
+              className="mt-1 text-[13px] leading-relaxed text-[hsl(var(--bp-text-muted))]"
+              style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}
+            >
               {event.description}
             </p>
-            <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[hsl(var(--bp-text-faint))]">
               {event.tags.slice(0, 4).map((t) => (
-                <span key={t} className="tag-chip font-mono">{t}</span>
+                <span key={t}>{t}</span>
               ))}
-              <span className="ml-auto text-[9px] font-mono text-[hsl(var(--bp-text-faint))] flex items-center gap-0.5">
-                RECORD <ExternalLink className="w-2.5 h-2.5" />
+              <span className="ml-auto inline-flex items-center gap-1">
+                Record <ExternalLink className="h-3 w-3" />
               </span>
             </div>
           </div>
         </div>
-      </div>
+      </article>
     </Link>
   );
 }
@@ -117,124 +129,128 @@ export default function TimelinePage() {
 
   return (
     <AppShell>
-      <div className="flex flex-col h-full overflow-hidden">
-        {/* Header */}
-        <div className="px-4 py-3 border-b border-[hsl(var(--bp-line-faint))]">
-          <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-[hsl(var(--bp-accent))] opacity-70" />
-            <h1 className="text-base font-bold tracking-tight text-[hsl(var(--bp-text))]">Historical Timeline</h1>
-            <span className="tag-chip font-mono ml-1">
-              {data ? `${filtered.length} / ${data.count} DATED RECORDS` : "LOADING"}
-            </span>
-          </div>
-          <p className="text-[11px] text-[hsl(var(--bp-text-muted))] mt-1">
-            Every dated platform from {data?.earliest_year ?? "—"} to {data?.latest_year ?? "—"}, placed by service entry.
-            Projected entries and first flights are labelled where service entry is not yet known.
-          </p>
-        </div>
+      <div className="flex h-full flex-col overflow-hidden">
+        <div className="flex-shrink-0 border-b border-[hsl(var(--bp-line-faint))]">
+          <div className="mx-auto max-w-[1240px] px-5 py-5 lg:px-10">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h1 className="font-serif text-[30px] leading-tight text-[hsl(var(--bp-text))]">
+                Historical timeline
+              </h1>
+              <span className="font-mono text-xs tabular-nums text-[hsl(var(--bp-text-faint))]">
+                {data ? `${filtered.length} of ${data.count} dated records` : "Loading"}
+              </span>
+            </div>
+            <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-[hsl(var(--bp-text-muted))]">
+              Every dated platform from {data?.earliest_year ?? "—"} to {data?.latest_year ?? "—"}, placed by service entry.
+              Projected entries and first flights are labelled where service entry is not yet known.
+            </p>
 
-        {/* Controls */}
-        <div className="px-4 py-2 border-b border-[hsl(var(--bp-line-faint)/0.6)] space-y-2">
-          {/* Decade histogram */}
-          <div className="flex items-end gap-1 h-14" data-testid="decade-histogram">
-            {decades.map(([d, n]) => {
-              const active = decade === d;
-              return (
+            <div className="mt-5">
+              <div className="flex h-20 items-end gap-1" data-testid="decade-histogram">
+                {decades.map(([d, n]) => {
+                  const active = decade === d;
+                  return (
+                    <button
+                      key={d}
+                      onClick={() => setDecade(active ? null : d)}
+                      className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1"
+                      title={`${d}s: ${n} platforms`}
+                    >
+                      <span className="font-mono text-[11px] tabular-nums text-[hsl(var(--bp-text-faint))]">{n}</span>
+                      <span
+                        className="w-full rounded-t-sm transition-colors"
+                        style={{
+                          height: `${Math.max(6, (n / maxDecade) * 100)}%`,
+                          background: active ? "hsl(var(--bp-accent))" : "hsl(var(--bp-accent) / 0.38)",
+                        }}
+                      />
+                      <span className="font-mono text-[11px] tabular-nums text-[hsl(var(--bp-text-faint))]">
+                        {String(d).slice(2)}s
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-xs text-[hsl(var(--bp-text-faint))]">Era</span>
+              <button onClick={() => setEra("")} className={`tag-chip ${era === "" ? "active" : ""}`}>
+                All
+              </button>
+              {eraList.map((e) => (
                 <button
-                  key={d}
-                  onClick={() => setDecade(active ? null : d)}
-                  className="flex-1 flex flex-col items-center justify-end gap-0.5 h-full min-w-0 group"
-                  title={`${d}s: ${n} platforms`}
+                  key={e.era_id}
+                  data-testid={`era-${e.era_id}`}
+                  onClick={() => setEra(era === e.era_id ? "" : e.era_id)}
+                  className={`tag-chip ${era === e.era_id ? "active" : ""}`}
                 >
-                  <span className="text-[8px] font-mono text-[hsl(var(--bp-text-faint))] tabular-nums">{n}</span>
-                  <span
-                    className="w-full rounded-t transition-all"
-                    style={{
-                      height: `${Math.max(6, (n / maxDecade) * 100)}%`,
-                      background: active ? "hsl(var(--bp-accent))" : "hsl(var(--bp-accent) / 0.35)",
-                    }}
-                  />
-                  <span className="text-[8px] font-mono text-[hsl(var(--bp-text-faint))] tabular-nums">{String(d).slice(2)}s</span>
+                  {e.era_name}
+                  <span className="font-mono tabular-nums opacity-60">{e.platform_count}</span>
                 </button>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="label-caps mr-1">Era</span>
-            <button
-              onClick={() => setEra("")}
-              className={`tag-chip ${era === "" ? "active" : ""}`}
-            >
-              ALL
-            </button>
-            {eraList.map((e) => (
-              <button
-                key={e.era_id}
-                data-testid={`era-${e.era_id}`}
-                onClick={() => setEra(era === e.era_id ? "" : e.era_id)}
-                className={`tag-chip ${era === e.era_id ? "active" : ""}`}
-              >
-                {e.start_year}–{e.end_year ?? "now"}
-                <span className="opacity-50 ml-1">{e.platform_count}</span>
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="label-caps mr-1">Domain</span>
-            {Object.entries(CATEGORY_META).map(([id, meta]) => (
-              <button
-                key={id}
-                onClick={() => setCategory(category === id ? "" : id)}
-                className={`tag-chip ${category === id ? "active" : ""}`}
-                style={category === id ? { borderColor: meta.color, color: meta.color } : {}}
-              >
-                {meta.label.toUpperCase()}
-              </button>
-            ))}
-            {hasFilter && (
-              <button
-                onClick={() => { setEra(""); setCategory(""); setDecade(null); }}
-                className="text-[9px] text-[hsl(var(--bp-accent-text))] hover:underline tracking-wide ml-1 inline-flex items-center gap-0.5"
-              >
-                <X className="w-2.5 h-2.5" /> CLEAR ALL
-              </button>
-            )}
-            <span className="ml-auto text-[10px] font-mono text-[hsl(var(--bp-text-faint))]">
-              {data?.undated_count ? `${data.undated_count} records without a date` : ""}
-            </span>
-          </div>
-        </div>
-
-        {/* Timeline list */}
-        <div className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-5">
-          {isLoading ? (
-            <div className="space-y-2">
-              {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="h-20 rounded animate-pulse" style={{ background: "var(--glass-bg)" }} />
               ))}
             </div>
-          ) : grouped.length === 0 ? (
-            <div className="glass rounded p-6 text-center text-[11px] text-[hsl(var(--bp-text-muted))]">
-              No records match these filters.
+
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-xs text-[hsl(var(--bp-text-faint))]">Domain</span>
+              {Object.entries(CATEGORY_META).map(([id, meta]) => (
+                <button
+                  key={id}
+                  onClick={() => setCategory(category === id ? "" : id)}
+                  className={`tag-chip ${category === id ? "active" : ""}`}
+                  style={category === id ? { borderColor: meta.color, color: meta.color } : {}}
+                >
+                  {meta.label}
+                </button>
+              ))}
+              {hasFilter && (
+                <button
+                  onClick={() => { setEra(""); setCategory(""); setDecade(null); }}
+                  className="ml-1 inline-flex items-center gap-1 text-xs text-[hsl(var(--bp-accent-text))] hover:underline"
+                >
+                  <X className="h-3 w-3" /> Clear filters
+                </button>
+              )}
+              <span className="ml-auto font-mono text-xs text-[hsl(var(--bp-text-faint))]">
+                {data?.undated_count ? `${data.undated_count} records without a date` : ""}
+              </span>
             </div>
-          ) : (
-            grouped.map(([d, list]) => (
-              <section key={d}>
-                <div className="flex items-center gap-2 mb-2 sticky top-0 z-10 py-1 backdrop-blur-sm" style={{ background: "rgba(10, 22, 40, 0.75)" }}>
-                  <span className="data-mono text-sm text-[hsl(var(--bp-accent-text))]">{d}s</span>
-                  <div className="h-px flex-1 bg-[hsl(var(--bp-line-faint))]" />
-                  <span className="text-[9px] font-mono text-[hsl(var(--bp-text-faint))]">{list.length} records</span>
-                </div>
-                <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
-                  {list.map((e) => (
-                    <EventCard key={`${e.platform_id}-${e.year}`} event={e} />
-                  ))}
-                </div>
-              </section>
-            ))
-          )}
+          </div>
+        </div>
+
+        <div className="flex-1 overflow-y-auto overscroll-contain">
+          <div className="mx-auto max-w-[1240px] px-5 py-5 lg:px-10">
+            {isLoading ? (
+              <div className="space-y-3">
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <div key={i} className="h-16 animate-pulse rounded bg-[hsl(var(--bp-surface))]" />
+                ))}
+              </div>
+            ) : grouped.length === 0 ? (
+              <p className="border-t border-[hsl(var(--bp-line))] pt-5 text-sm text-[hsl(var(--bp-text-muted))]">
+                No records match these filters.
+              </p>
+            ) : (
+              <div className="space-y-7">
+                {grouped.map(([d, list]) => (
+                  <section key={d}>
+                    <div className="sticky top-0 z-10 flex items-baseline gap-3 bg-[hsl(var(--bp-base))] py-2">
+                      <h2 className="font-serif text-[22px] text-[hsl(var(--bp-accent-text))]">{d}s</h2>
+                      <div className="h-px flex-1 bg-[hsl(var(--bp-line-faint))]" />
+                      <span className="font-mono text-xs tabular-nums text-[hsl(var(--bp-text-faint))]">
+                        {list.length} records
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 gap-x-10 xl:grid-cols-2">
+                      {list.map((e) => (
+                        <EventRow key={`${e.platform_id}-${e.year}`} event={e} />
+                      ))}
+                    </div>
+                  </section>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </AppShell>

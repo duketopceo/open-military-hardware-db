@@ -1,22 +1,19 @@
 import { useQuery } from "@tanstack/react-query";
 import { useParams, Link } from "wouter";
-import {
-  ArrowLeft, ExternalLink, Shield, DollarSign, Swords, Globe, BookOpen,
-  AlertTriangle, Clock, Crosshair, Tag, Info,
-} from "lucide-react";
+import { ArrowLeft, ExternalLink, Info } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { MILITARY_ICONS, SUBCATEGORY_ICONS, MissileIcon } from "@/components/MilitaryIcons";
 import type { PlatformDetail } from "@/lib/api";
-import { countryFlag, statusConfig, roleTypeConfig, formatYear } from "@/lib/api";
+import { countryFlag, countryLabel, statusConfig, roleTypeConfig, formatYear } from "@/lib/api";
 
 const ERA_LABELS: Record<string, string> = {
-  pioneer: "Pioneer Era (1900–1913)",
+  pioneer: "Pioneer era (1900–1913)",
   wwi: "First World War (1914–1918)",
-  interwar: "Interwar Period (1919–1938)",
+  interwar: "Interwar period (1919–1938)",
   wwii: "Second World War (1939–1945)",
   "cold-war": "Cold War (1946–1991)",
   "post-cold-war": "Post-Cold War (1992–2010)",
-  modern: "Modern Era (2011–present)",
+  modern: "Modern era (2011–present)",
 };
 
 const SPAN_START = 1900;
@@ -25,6 +22,24 @@ const SPAN_END = 2035;
 function pct(year: number): number {
   return Math.min(100, Math.max(0, ((year - SPAN_START) / (SPAN_END - SPAN_START)) * 100));
 }
+
+const SPEC_LABELS: Record<string, string> = {
+  length_m: "Length (m)",
+  width_m: "Width (m)",
+  height_m: "Height (m)",
+  weight_empty_kg: "Empty weight (kg)",
+  weight_max_kg: "Maximum weight (kg)",
+  speed_max_kmh: "Maximum speed (km/h)",
+  speed_cruise_kmh: "Cruising speed (km/h)",
+  range_km: "Range (km)",
+  combat_radius_km: "Combat radius (km)",
+  ceiling_m: "Service ceiling (m)",
+  crew_min: "Minimum crew",
+  crew_max: "Maximum crew",
+  powerplant_count: "Number of powerplants",
+  power_output_hp: "Power output (hp)",
+  armor_thickness_mm: "Armor thickness (mm)",
+};
 
 const UNIT_SUFFIXES: Array<[string, string]> = [
   ["_kmh", " (km/h)"],
@@ -37,15 +52,14 @@ const UNIT_SUFFIXES: Array<[string, string]> = [
 ];
 
 function humanize(key: string): string {
+  if (SPEC_LABELS[key]) return SPEC_LABELS[key];
   for (const [suffix, unit] of UNIT_SUFFIXES) {
     if (key.endsWith(suffix)) {
       const base = key.slice(0, -suffix.length).replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
       return base + unit;
     }
   }
-  return key
-    .replace(/_/g, " ")
-    .replace(/\b\w/g, (l) => l.toUpperCase());
+  return key.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
 }
 
 function formatValue(value: unknown): string {
@@ -65,27 +79,24 @@ function isDisplayKey(key: string): boolean {
   return !key.endsWith("_id") && key !== "platform_id" && !key.includes("created_at") && !key.includes("updated_at");
 }
 
-function Section({ title, icon: Icon, children, className = "" }: {
+function Section({ title, children, className = "" }: {
   title: string;
-  icon: React.ElementType;
   children: React.ReactNode;
   className?: string;
 }) {
   return (
-    <section className={`glass rounded p-4 ${className}`}>
-      <h2 className="label-caps flex items-center gap-1.5 mb-3">
-        <Icon className="w-3 h-3 opacity-60" /> {title}
-      </h2>
-      {children}
+    <section className={`border-t border-[hsl(var(--bp-line))] pt-4 ${className}`}>
+      <h2 className="font-serif text-[22px] text-[hsl(var(--bp-text))]">{title}</h2>
+      <div className="mt-3">{children}</div>
     </section>
   );
 }
 
 function KeyValue({ label, value }: { label: string; value: unknown }) {
   return (
-    <div className="flex justify-between items-baseline py-1.5 border-b border-[hsl(var(--bp-line-faint)/0.35)] last:border-b-0 gap-4">
-      <span className="text-[10px] text-[hsl(var(--bp-text-muted))]">{label}</span>
-      <span className="data-mono text-[10px] text-[hsl(var(--bp-text))] text-right break-words">{formatValue(value)}</span>
+    <div className="flex items-baseline justify-between gap-4 border-b border-[hsl(var(--bp-line-faint))] py-2">
+      <span className="text-xs text-[hsl(var(--bp-text-muted))]">{label}</span>
+      <span className="text-right font-mono text-xs text-[hsl(var(--bp-text))]">{formatValue(value)}</span>
     </div>
   );
 }
@@ -100,11 +111,11 @@ export default function PlatformDetailPage() {
   if (isLoading) {
     return (
       <AppShell>
-        <div className="p-5 space-y-3">
-          <div className="h-10 w-72 rounded animate-pulse" style={{ background: "var(--glass-bg)" }} />
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div className="space-y-4 p-6 lg:p-10">
+          <div className="h-10 w-72 animate-pulse rounded bg-[hsl(var(--bp-surface))]" />
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="h-48 rounded animate-pulse" style={{ background: "var(--glass-bg)" }} />
+              <div key={i} className="h-48 animate-pulse rounded bg-[hsl(var(--bp-surface))]" />
             ))}
           </div>
         </div>
@@ -115,12 +126,11 @@ export default function PlatformDetailPage() {
   if (error || !platform) {
     return (
       <AppShell>
-        <div className="flex-1 flex flex-col items-center justify-center gap-3 text-[hsl(var(--bp-text-muted))]">
-          <AlertTriangle className="w-8 h-8 opacity-50" />
-          <p className="text-[12px] font-mono">Platform not found</p>
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 text-[hsl(var(--bp-text-muted))]">
+          <p className="font-serif text-[24px] text-[hsl(var(--bp-text))]">Platform not found</p>
           <Link href="/explorer">
-            <span className="tag-chip active inline-flex items-center gap-1 cursor-pointer">
-              <ArrowLeft className="w-3 h-3" /> BACK TO EXPLORER
+            <span className="inline-flex cursor-pointer items-center gap-1.5 text-sm text-[hsl(var(--bp-accent-text))] underline-offset-4 hover:underline">
+              <ArrowLeft className="h-3.5 w-3.5" /> Back to explorer
             </span>
           </Link>
         </div>
@@ -144,111 +154,109 @@ export default function PlatformDetailPage() {
   return (
     <AppShell>
       <div className="flex-1 overflow-y-auto overscroll-contain">
-        <div className="p-5 lg:p-6 space-y-4 max-w-[1200px] animate-in">
-          {/* Back + header */}
-          <div className="flex items-start gap-3">
-            <Link href="/explorer">
-              <span className="tag-chip inline-flex items-center gap-1 cursor-pointer mt-1" data-testid="button-back">
-                <ArrowLeft className="w-3 h-3" /> EXPLORER
-              </span>
-            </Link>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <CatIcon className="w-5 h-5 flex-shrink-0 text-[hsl(var(--bp-accent))] opacity-80" />
-                <h1 className="text-xl font-bold tracking-tight text-[hsl(var(--bp-text))]" data-testid="text-platform-name">
+        <div className="mx-auto max-w-[1180px] space-y-9 px-5 py-7 lg:px-10 lg:py-10">
+          <Link href="/explorer">
+            <span
+              className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-[hsl(var(--bp-text-muted))] underline-offset-4 hover:text-[hsl(var(--bp-text))] hover:underline"
+              data-testid="button-back"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" /> Explorer
+            </span>
+          </Link>
+
+          <header>
+            <div className="flex items-start gap-3">
+              <CatIcon className="mt-2 h-5 w-5 flex-shrink-0 text-[hsl(var(--bp-text-muted))]" />
+              <div className="min-w-0">
+                <h1
+                  className="font-serif text-[36px] leading-[1.08] text-[hsl(var(--bp-text))] sm:text-[44px]"
+                  data-testid="text-platform-name"
+                >
                   {platform.common_name}
                 </h1>
-                {statusCfg && (
-                  <span className="tag-chip" style={{ borderColor: statusCfg.color, color: statusCfg.color }}>
-                    {statusCfg.label.toUpperCase()}
-                  </span>
-                )}
-                {roleCfg && (
-                  <span className="tag-chip" style={{ borderColor: roleCfg.color, color: roleCfg.color }}>
-                    {roleCfg.label.toUpperCase()}
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center gap-3 mt-1.5 text-[11px] font-mono text-[hsl(var(--bp-text-muted))] flex-wrap">
-                {platform.official_designation && (
-                  <span className="text-[hsl(var(--bp-text))]">{platform.official_designation}</span>
-                )}
-                {platform.nato_reporting_name && <span>NATO: {platform.nato_reporting_name}</span>}
-                <span>{platform.manufacturer}</span>
-                <span>{countryFlag(platform.country_of_origin)} {platform.country_of_origin}</span>
-              </div>
-              {platform.description && (
-                <p className="mt-2.5 text-[12px] leading-relaxed text-[hsl(var(--bp-text-muted))] max-w-3xl">
-                  {platform.description}
-                </p>
-              )}
-              <div className="flex flex-wrap gap-1.5 mt-2.5">
-                {platform.era_id && (
-                  <span className="tag-chip"><Clock className="w-2.5 h-2.5 mr-0.5 inline" />{ERA_LABELS[platform.era_id] ?? platform.era_id}</span>
-                )}
-                <span className="tag-chip">{platform.category_id}{platform.subcategory_id ? ` / ${platform.subcategory_id}` : ""}</span>
-                {(platform.tags ?? []).map((t) => (
-                  <span key={t} className="tag-chip font-mono">#{t}</span>
-                ))}
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[hsl(var(--bp-text-muted))]">
+                  {platform.official_designation && (
+                    <span className="font-mono text-[hsl(var(--bp-text))]">{platform.official_designation}</span>
+                  )}
+                  {platform.nato_reporting_name && <span>NATO {platform.nato_reporting_name}</span>}
+                  <span>{platform.manufacturer}</span>
+                  <span>{countryFlag(platform.country_of_origin)} {countryLabel(platform.country_of_origin)}</span>
+                  {statusCfg && <span style={{ color: statusCfg.color }}>{statusCfg.label}</span>}
+                  {roleCfg && <span style={{ color: roleCfg.color }}>{roleCfg.label}</span>}
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Service window */}
+            {platform.description && (
+              <p className="mt-4 max-w-3xl text-[15px] leading-relaxed text-[hsl(var(--bp-text-muted))]">
+                {platform.description}
+              </p>
+            )}
+
+            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-[hsl(var(--bp-text-faint))]">
+              {platform.era_id && (
+                <span>{ERA_LABELS[platform.era_id] ?? platform.era_id}</span>
+              )}
+              <span className="capitalize">
+                {platform.category_id}{platform.subcategory_id ? ` / ${platform.subcategory_id.replace(/_/g, " ")}` : ""}
+              </span>
+              {(platform.tags ?? []).map((t) => (
+                <span key={t}>#{t}</span>
+              ))}
+            </div>
+          </header>
+
           {startYear && (
-            <section className="glass rounded p-4">
-              <div className="flex items-center justify-between mb-2">
-                <p className="label-caps flex items-center gap-1.5">
-                  <Clock className="w-3 h-3 opacity-60" /> Service window
-                </p>
-                <span className="text-[10px] font-mono text-[hsl(var(--bp-text-muted))]">
-                  {projected ? "PROJECTED ENTRY " : "ENTERED "}
+            <section className="border-t border-[hsl(var(--bp-line))] pt-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h2 className="text-xs text-[hsl(var(--bp-text-faint))]">Service window</h2>
+                <p className="font-mono text-xs text-[hsl(var(--bp-text-muted))]">
+                  {projected ? "Projected entry" : "Entered service"}{" "}
                   <span className="text-[hsl(var(--bp-accent-text))]">{startYear}</span>
                   {platform.retired_year && (
-                    <> · RETIRED <span className="text-[hsl(var(--bp-text))]">{platform.retired_year}</span></>
+                    <> · Retired <span className="text-[hsl(var(--bp-text))]">{platform.retired_year}</span></>
                   )}
-                </span>
+                </p>
               </div>
-              <div className="relative h-5">
-                <div className="absolute left-0 right-0 top-2 h-1 rounded" style={{ background: "var(--glass-bg-hover)" }} />
+              <div className="relative mt-4 h-5">
+                <div className="absolute left-0 right-0 top-2 h-1 rounded-sm bg-[hsl(var(--bp-surface-2))]" />
                 <div
-                  className="absolute top-2 h-1 rounded"
+                  className="absolute top-2 h-1 rounded-sm"
                   style={{
                     left: `${pct(startYear)}%`,
                     width: `${Math.max(1, (platform.retired_year ? pct(platform.retired_year) : 100) - pct(startYear))}%`,
-                    background: projected ? "hsl(var(--bp-cyan) / 0.7)" : "hsl(var(--bp-accent) / 0.7)",
+                    background: projected ? "hsl(var(--bp-cyan))" : "hsl(var(--bp-accent))",
                   }}
                 />
                 <div
-                  className="absolute top-0 w-0.5 h-5"
+                  className="absolute top-0 h-5 w-0.5"
                   style={{ left: `${pct(startYear)}%`, background: "hsl(var(--bp-accent))" }}
                   title={`Service entry ${startYear}`}
                 />
                 {platform.retired_year && (
                   <div
-                    className="absolute top-0 w-0.5 h-5"
+                    className="absolute top-0 h-5 w-0.5"
                     style={{ left: `${pct(platform.retired_year)}%`, background: "hsl(var(--bp-text-muted))" }}
                     title={`Retired ${platform.retired_year}`}
                   />
                 )}
               </div>
-              <div className="flex justify-between text-[8px] font-mono text-[hsl(var(--bp-text-faint))] mt-0.5">
+              <div className="mt-0.5 flex justify-between font-mono text-[11px] text-[hsl(var(--bp-text-faint))]">
                 <span>1900</span><span>1935</span><span>1970</span><span>2005</span><span>2035</span>
               </div>
             </section>
           )}
 
           {platform.data_notes && (
-            <div className="glass rounded px-3.5 py-2.5 flex items-start gap-2 border-l-2" style={{ borderLeftColor: "hsl(var(--bp-orange))" }}>
-              <Info className="w-3.5 h-3.5 text-[hsl(var(--bp-orange))] opacity-80 mt-0.5 flex-shrink-0" />
-              <p className="text-[11px] text-[hsl(var(--bp-text-muted))] leading-relaxed">{platform.data_notes}</p>
-            </div>
+            <aside className="flex items-start gap-2.5 border-t border-[hsl(var(--bp-line-faint))] pt-3">
+              <Info className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[hsl(var(--bp-text-faint))]" />
+              <p className="text-xs leading-relaxed text-[hsl(var(--bp-text-muted))]">{platform.data_notes}</p>
+            </aside>
           )}
 
-          {/* Content grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-x-10 gap-y-10 lg:grid-cols-2">
             {specEntries.length > 0 && (
-              <Section title="Specifications" icon={Shield}>
+              <Section title="Specifications">
                 {specEntries.map(([k, v]) => (
                   <KeyValue key={k} label={humanize(k)} value={v} />
                 ))}
@@ -256,7 +264,7 @@ export default function PlatformDetailPage() {
             )}
 
             {econEntries.length > 0 && (
-              <Section title="Economics" icon={DollarSign}>
+              <Section title="Economics">
                 {econEntries.map(([k, v]) => {
                   const isCost = typeof v === "number" && (k.includes("cost") || k.includes("price") || k.includes("budget"));
                   return (
@@ -271,23 +279,25 @@ export default function PlatformDetailPage() {
             )}
 
             {platform.armaments.length > 0 && (
-              <Section title={`Armaments (${platform.armaments.length})`} icon={Swords}>
-                <div className="space-y-1.5">
+              <Section title={`Armament (${platform.armaments.length})`}>
+                <div className="border-t border-[hsl(var(--bp-line-faint))]">
                   {platform.armaments.map((a, i) => (
-                    <div key={i} className="rounded px-2.5 py-2" style={{ background: "var(--glass-bg)" }}>
-                      <div className="flex items-baseline justify-between gap-2">
-                        <p className="text-[11px] font-medium text-[hsl(var(--bp-text))]">
+                    <div key={i} className="border-b border-[hsl(var(--bp-line-faint))] py-2.5">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <p className="text-[13px] text-[hsl(var(--bp-text))]">
                           {a.weapon_name || a.armament_name || `Armament ${i + 1}`}
                         </p>
                         {a.quantity !== undefined && a.quantity !== null && a.quantity !== "" && (
-                          <span className="data-mono text-[10px] text-[hsl(var(--bp-accent-text))]">×{String(a.quantity)}</span>
+                          <span className="font-mono text-xs tabular-nums text-[hsl(var(--bp-accent-text))]">
+                            ×{String(a.quantity)}
+                          </span>
                         )}
                       </div>
-                      <p className="text-[9px] font-mono text-[hsl(var(--bp-text-faint))] mt-0.5">
-                        {[a.weapon_type, a.caliber_mm ? `${a.caliber_mm} mm` : null].filter(Boolean).join(" // ")}
+                      <p className="mt-0.5 text-[11px] text-[hsl(var(--bp-text-faint))]">
+                        {[a.weapon_type, a.caliber_mm ? `${a.caliber_mm} mm` : null].filter(Boolean).join(" · ")}
                       </p>
                       {a.description && (
-                        <p className="text-[10px] text-[hsl(var(--bp-text-muted))] mt-1 leading-relaxed">{a.description}</p>
+                        <p className="mt-1 text-xs leading-relaxed text-[hsl(var(--bp-text-muted))]">{a.description}</p>
                       )}
                     </div>
                   ))}
@@ -296,12 +306,12 @@ export default function PlatformDetailPage() {
             )}
 
             {platform.operators.length > 0 && (
-              <Section title={`Operators (${platform.operators.length})`} icon={Globe}>
+              <Section title={`Operators (${platform.operators.length})`}>
                 <div className="flex flex-wrap gap-1.5">
                   {platform.operators.map((op, i) => (
                     <span key={i} className="tag-chip">
                       {op.country_code ? `${countryFlag(op.country_code)} ` : ""}
-                      {op.country_name || op.operator_name || op.country_code || `Operator ${i + 1}`}
+                      {op.country_name || op.operator_name || (op.country_code ? countryLabel(op.country_code) : `Operator ${i + 1}`)}
                       {op.quantity ? ` (${String(op.quantity)})` : ""}
                     </span>
                   ))}
@@ -310,49 +320,58 @@ export default function PlatformDetailPage() {
             )}
 
             {platform.conflicts.length > 0 && (
-              <Section title={`Combat history (${platform.conflicts.length})`} icon={Swords}>
-                {platform.conflicts.map((c, i) => (
-                  <div key={i} className="flex items-center justify-between py-1.5 border-b border-[hsl(var(--bp-line-faint)/0.35)] last:border-b-0">
-                    <span className="text-[11px] text-[hsl(var(--bp-text))]">{c.conflict_name}</span>
-                    {(c.start_year || c.end_year) && (
-                      <span className="text-[10px] font-mono text-[hsl(var(--bp-text-faint))] tabular-nums">
-                        {formatYear(c.start_year)}{c.end_year ? `–${c.end_year}` : ""}
-                      </span>
-                    )}
-                  </div>
-                ))}
+              <Section title={`Combat history (${platform.conflicts.length})`}>
+                <div className="border-t border-[hsl(var(--bp-line-faint))]">
+                  {platform.conflicts.map((c, i) => (
+                    <div
+                      key={i}
+                      className="flex items-center justify-between gap-3 border-b border-[hsl(var(--bp-line-faint))] py-2"
+                    >
+                      <span className="text-[13px] text-[hsl(var(--bp-text))]">{c.conflict_name}</span>
+                      {(c.start_year || c.end_year) && (
+                        <span className="font-mono text-xs tabular-nums text-[hsl(var(--bp-text-faint))]">
+                          {formatYear(c.start_year)}{c.end_year ? `–${c.end_year}` : ""}
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
               </Section>
             )}
 
             {platform.sources.length > 0 && (
-              <Section title={`Sources (${platform.sources.length})`} icon={BookOpen} className={platform.conflicts.length === 0 ? "lg:col-span-2" : ""}>
-                <div className="space-y-2">
+              <Section title={`Sources (${platform.sources.length})`} className={platform.conflicts.length === 0 ? "lg:col-span-2" : ""}>
+                <div className="border-t border-[hsl(var(--bp-line-faint))]">
                   {platform.sources.map((s, i) => (
-                    <div key={i} className="rounded px-2.5 py-2" style={{ background: "var(--glass-bg)" }}>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-[11px] font-medium text-[hsl(var(--bp-text))]">{s.source_name || "Source"}</span>
+                    <div key={i} className="border-b border-[hsl(var(--bp-line-faint))] py-3">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                        <span className="text-[13px] font-medium text-[hsl(var(--bp-text))]">
+                          {s.source_name || "Source"}
+                        </span>
                         {s.reliability_rating && (
-                          <span className="tag-chip font-mono">{s.reliability_rating.toUpperCase()}</span>
+                          <span className="text-xs text-[hsl(var(--bp-text-faint))]">{s.reliability_rating}</span>
                         )}
                         {s.access_date && (
-                          <span className="text-[9px] font-mono text-[hsl(var(--bp-text-faint))]">accessed {s.access_date}</span>
+                          <span className="text-xs text-[hsl(var(--bp-text-faint))]">accessed {s.access_date}</span>
                         )}
                         {s.source_url && (
                           <a
                             href={s.source_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="ml-auto inline-flex items-center gap-0.5 text-[10px] font-mono text-[hsl(var(--bp-accent-text))] hover:underline"
+                            className="ml-auto inline-flex items-center gap-1 text-xs text-[hsl(var(--bp-accent-text))] hover:underline"
                           >
-                            SOURCE <ExternalLink className="w-2.5 h-2.5" />
+                            Open source <ExternalLink className="h-3 w-3" />
                           </a>
                         )}
                       </div>
                       {s.notes && (
-                        <p className="text-[10px] text-[hsl(var(--bp-text-muted))] mt-1 leading-relaxed">{s.notes}</p>
+                        <p className="mt-1 text-xs leading-relaxed text-[hsl(var(--bp-text-muted))]">{s.notes}</p>
                       )}
                       {s.source_url && (
-                        <p className="text-[9px] font-mono text-[hsl(var(--bp-text-faint))] mt-0.5 break-all">{s.source_url}</p>
+                        <p className="mt-1 break-all font-mono text-[11px] text-[hsl(var(--bp-text-faint))]">
+                          {s.source_url}
+                        </p>
                       )}
                     </div>
                   ))}
@@ -361,18 +380,16 @@ export default function PlatformDetailPage() {
             )}
           </div>
 
-          {/* Raw tags footer */}
-          <div className="flex items-center gap-2 text-[9px] font-mono text-[hsl(var(--bp-text-faint))] pb-2 flex-wrap">
-            <Tag className="w-3 h-3 opacity-50" />
-            <span>RECORD ID: {platform.platform_id}</span>
-            <span>//</span>
-            <span>{(platform.tags ?? []).length} TAGS</span>
-            <span>//</span>
-            <span>{platform.sources.length} CITATIONS</span>
-            <Link href={`/compare`}>
-              <span className="ml-2 text-[hsl(var(--bp-accent-text))] hover:underline cursor-pointer">COMPARE PLATFORMS</span>
+          <footer className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[hsl(var(--bp-line-faint))] pb-2 pt-4 text-xs text-[hsl(var(--bp-text-faint))]">
+            <span className="font-mono">Record {platform.platform_id}</span>
+            <span>{(platform.tags ?? []).length} tags</span>
+            <span>{platform.sources.length} citations</span>
+            <Link href="/compare">
+              <span className="cursor-pointer text-[hsl(var(--bp-accent-text))] underline-offset-4 hover:underline">
+                Compare platforms
+              </span>
             </Link>
-          </div>
+          </footer>
         </div>
       </div>
     </AppShell>

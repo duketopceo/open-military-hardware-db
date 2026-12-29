@@ -1,52 +1,38 @@
 import { Link, useLocation, useSearch } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { PerplexityAttribution } from "@/components/PerplexityAttribution";
 import {
-  BarChart3, Search, GitCompare, Database, Clock, ShieldCheck, LayoutGrid,
+  BarChart3, Search, GitCompare, Clock, ShieldCheck, LayoutGrid,
 } from "lucide-react";
 import { FighterJetIcon, TankIcon, WarshipIcon, MissileIcon } from "@/components/MilitaryIcons";
 import type { StatsResponse, FacetsResponse } from "@/lib/api";
 
 const domainFilters = [
-  { id: "air", label: "AIR", icon: FighterJetIcon },
-  { id: "land", label: "LAND", icon: TankIcon },
-  { id: "sea", label: "SEA", icon: WarshipIcon },
-  { id: "munition", label: "MUNITION", icon: MissileIcon },
+  { id: "air", label: "Air", icon: FighterJetIcon },
+  { id: "land", label: "Land", icon: TankIcon },
+  { id: "sea", label: "Sea", icon: WarshipIcon },
+  { id: "munition", label: "Munition", icon: MissileIcon },
 ];
 
 const navItems = [
-  { path: "/", label: "OVERVIEW", icon: LayoutGrid },
-  { path: "/explorer", label: "PLATFORM EXPLORER", icon: Search },
-  { path: "/timeline", label: "TIMELINE", icon: Clock },
-  { path: "/coverage", label: "COVERAGE", icon: ShieldCheck },
-  { path: "/stats", label: "ANALYTICS", icon: BarChart3 },
-  { path: "/compare", label: "COMPARE", icon: GitCompare },
+  { path: "/", label: "Overview", icon: LayoutGrid },
+  { path: "/explorer", label: "Platform explorer", icon: Search },
+  { path: "/timeline", label: "Timeline", icon: Clock },
+  { path: "/coverage", label: "Coverage", icon: ShieldCheck },
+  { path: "/stats", label: "Analytics", icon: BarChart3 },
+  { path: "/compare", label: "Compare", icon: GitCompare },
 ];
-
-// Shield + grid logo SVG
-function Logo() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 32 32" fill="none" aria-label="OMHDB">
-      <path
-        d="M16 2L4 8v8c0 7.18 5.12 13.88 12 16 6.88-2.12 12-8.82 12-16V8L16 2z"
-        stroke="hsl(38 90% 58%)"
-        strokeWidth="1.2"
-        fill="none"
-        opacity="0.7"
-      />
-      <line x1="10" y1="12" x2="22" y2="12" stroke="hsl(210 15% 55%)" strokeWidth="0.5" />
-      <line x1="10" y1="16" x2="22" y2="16" stroke="hsl(210 15% 55%)" strokeWidth="0.5" />
-      <line x1="10" y1="20" x2="22" y2="20" stroke="hsl(210 15% 55%)" strokeWidth="0.5" />
-      <circle cx="12.5" cy="12" r="1" fill="hsl(38 90% 58%)" opacity="0.8" />
-      <circle cx="12.5" cy="16" r="1" fill="hsl(38 90% 58%)" opacity="0.6" />
-      <circle cx="12.5" cy="20" r="1" fill="hsl(38 90% 58%)" opacity="0.4" />
-    </svg>
-  );
-}
 
 interface AppShellProps {
   children: React.ReactNode;
   rightPanel?: React.ReactNode;
+}
+
+function isNavActive(location: string, path: string): boolean {
+  if (path === "/") return location === "/";
+  if (path === "/explorer") {
+    return location.startsWith("/explorer") || location.startsWith("/platform");
+  }
+  return location.startsWith(path);
 }
 
 export function AppShell({ children, rightPanel }: AppShellProps) {
@@ -71,114 +57,131 @@ export function AppShell({ children, rightPanel }: AppShellProps) {
   const totalCountries = facets?.countries?.length ?? 0;
 
   return (
-    <div className="flex h-full overflow-hidden bp-grid">
-      {/* ─── LEFT PANE: Filter / Navigation ─── */}
-      <aside className="w-56 flex-shrink-0 flex flex-col border-r border-[hsl(var(--bp-line-faint))] glass" style={{ background: "rgba(10, 22, 40, 0.85)" }}>
-        {/* Brand */}
+    <div className="flex h-full flex-col overflow-hidden bp-grid md:flex-row">
+      {/* Desktop navigation rail */}
+      <aside className="hidden w-56 flex-shrink-0 flex-col border-r border-[hsl(var(--bp-line-faint))] bg-[hsl(var(--bp-deep))] md:flex">
         <Link href="/">
-          <div className="flex items-center gap-2 px-3 py-3 border-b border-[hsl(var(--bp-line-faint))] cursor-pointer">
-            <Logo />
-            <div className="flex flex-col">
-              <span className="text-[11px] font-semibold tracking-[0.15em] text-[hsl(var(--bp-text))]">OMHDB</span>
-              <span className="text-[9px] font-mono tracking-[0.2em] text-[hsl(var(--bp-text-faint))]">v4.0 // ARCHIVE</span>
-            </div>
+          <div className="border-b border-[hsl(var(--bp-line-faint))] px-4 py-4 cursor-pointer">
+            <span className="block font-serif text-[22px] leading-none text-[hsl(var(--bp-text))]">
+              OMHDB
+            </span>
+            <span className="mt-1.5 block text-[11px] leading-tight text-[hsl(var(--bp-text-faint))]">
+              Open Military Hardware
+              <br />
+              Database
+            </span>
           </div>
         </Link>
 
-        {/* Navigation */}
-        <nav className="px-2 pt-3 space-y-0.5">
-          <p className="label-caps px-2 pb-1.5">Navigation</p>
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = item.path === "/"
-              ? location === "/"
-              : item.path === "/explorer"
-                ? location.startsWith("/explorer") || location.startsWith("/platform")
-                : location.startsWith(item.path);
-            return (
-              <Link key={item.path} href={item.path}>
-                <span
-                  data-testid={`nav-${item.label.toLowerCase().replace(/\s+/g, "-")}`}
-                  className={`
-                    flex items-center gap-2 px-2 py-1.5 rounded text-[11px] font-medium tracking-wide cursor-pointer
-                    transition-all duration-100
-                    ${isActive
-                      ? "glass-active text-[hsl(var(--bp-accent-text))]"
-                      : "text-[hsl(var(--bp-text-muted))] hover:text-[hsl(var(--bp-text))] glass-hover"
-                    }
-                  `}
-                >
-                  <Icon className="w-3.5 h-3.5 flex-shrink-0 opacity-60" />
-                  {item.label}
-                </span>
-              </Link>
-            );
-          })}
+        <nav className="px-2 pt-4" aria-label="Primary">
+          <p className="label-caps px-2 pb-1.5">Sections</p>
+          <div className="space-y-px">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = isNavActive(location, item.path);
+              return (
+                <Link key={item.path} href={item.path}>
+                  <span
+                    data-testid={`nav-${item.label.toLowerCase().replace(/\s+/g, "-")}`}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`
+                      flex items-center gap-2.5 border-l-2 px-2 py-1.5 text-[13px] cursor-pointer
+                      transition-colors duration-100
+                      ${isActive
+                        ? "border-[hsl(var(--bp-accent))] bg-[hsl(var(--bp-surface))] text-[hsl(var(--bp-text))]"
+                        : "border-transparent text-[hsl(var(--bp-text-muted))] hover:bg-[hsl(var(--bp-surface))] hover:text-[hsl(var(--bp-text))]"
+                      }
+                    `}
+                  >
+                    <Icon className="h-3.5 w-3.5 flex-shrink-0 opacity-60" />
+                    {item.label}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
         </nav>
 
-        {/* Domain filters */}
-        <div className="px-2 pt-4 space-y-0.5">
-          <p className="label-caps px-2 pb-1.5">Domain</p>
-          {domainFilters.map((d) => {
-            const Icon = d.icon;
-            const isActive = location.startsWith("/explorer") && activeDomain === d.id;
-            return (
-              <Link key={d.id} href={`/explorer?category=${d.id}`}>
-                <span
-                  data-testid={`domain-${d.id}`}
-                  className={`
-                    flex items-center gap-2 px-2 py-1.5 rounded text-[11px] cursor-pointer
-                    transition-all duration-100
-                    ${isActive
-                      ? "glass-active text-[hsl(var(--bp-accent-text))]"
-                      : "text-[hsl(var(--bp-text-muted))] hover:text-[hsl(var(--bp-text))] glass-hover"
-                    }
-                  `}
-                >
-                  <Icon className="w-3.5 h-3.5 flex-shrink-0 opacity-50" />
-                  <span className="flex-1 tracking-wide">{d.label}</span>
-                  <span className="text-[9px] font-mono tabular-nums opacity-50">
-                    {domainCounts[d.id] ?? "—"}
+        <div className="px-2 pt-6">
+          <p className="label-caps px-2 pb-1.5">Domains</p>
+          <div className="space-y-px">
+            {domainFilters.map((d) => {
+              const Icon = d.icon;
+              const isActive = location.startsWith("/explorer") && activeDomain === d.id;
+              return (
+                <Link key={d.id} href={`/explorer?category=${d.id}`}>
+                  <span
+                    data-testid={`domain-${d.id}`}
+                    className={`
+                      flex items-center gap-2.5 border-l-2 px-2 py-1.5 text-[13px] cursor-pointer
+                      transition-colors duration-100
+                      ${isActive
+                        ? "border-[hsl(var(--bp-accent))] bg-[hsl(var(--bp-surface))] text-[hsl(var(--bp-text))]"
+                        : "border-transparent text-[hsl(var(--bp-text-muted))] hover:bg-[hsl(var(--bp-surface))] hover:text-[hsl(var(--bp-text))]"
+                      }
+                    `}
+                  >
+                    <Icon className="h-3.5 w-3.5 flex-shrink-0 opacity-50" />
+                    <span className="flex-1">{d.label}</span>
+                    <span className="font-mono text-[11px] tabular-nums text-[hsl(var(--bp-text-faint))]">
+                      {domainCounts[d.id] ?? "—"}
+                    </span>
                   </span>
-                </span>
-              </Link>
-            );
-          })}
+                </Link>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Spacer */}
         <div className="flex-1" />
 
-        {/* Footer */}
-        <div className="px-3 py-2.5 border-t border-[hsl(var(--bp-line-faint))] space-y-1.5">
-          <div className="flex items-center gap-1.5 text-[9px] font-mono text-[hsl(var(--bp-text-faint))] tracking-wide">
-            <Database className="w-3 h-3 opacity-40" />
-            <span>
-              {totalPlatforms || "—"} PLATFORMS // {totalSources || "—"} SOURCES
-            </span>
-          </div>
-          <div className="text-[9px] font-mono text-[hsl(var(--bp-text-faint))] tracking-wide pl-[18px]">
-            {totalCountries || "—"} ORIGIN COUNTRIES
-          </div>
-          <PerplexityAttribution />
+        <div className="border-t border-[hsl(var(--bp-line-faint))] px-4 py-3 text-[11px] leading-relaxed text-[hsl(var(--bp-text-faint))]">
+          <p className="font-mono tabular-nums">
+            {totalPlatforms || "—"} platforms · {totalSources || "—"} sources
+          </p>
+          <p>{totalCountries || "—"} origin countries</p>
         </div>
       </aside>
 
-      {/* ─── CENTER + RIGHT PANES ─── */}
-      <div className="flex-1 flex min-w-0 overflow-hidden">
-        {/* Center: primary content */}
-        <div className="flex-1 min-w-0 overflow-hidden flex flex-col">
-          {children}
-        </div>
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        {/* Compact navigation for small screens */}
+        <header className="flex flex-shrink-0 items-center gap-3 border-b border-[hsl(var(--bp-line-faint))] bg-[hsl(var(--bp-deep))] px-3 py-2 md:hidden">
+          <Link href="/">
+            <span className="font-serif text-[18px] leading-none text-[hsl(var(--bp-text))] cursor-pointer">
+              OMHDB
+            </span>
+          </Link>
+          <nav className="flex min-w-0 flex-1 gap-1 overflow-x-auto" aria-label="Primary mobile">
+            {navItems.map((item) => {
+              const isActive = isNavActive(location, item.path);
+              return (
+                <Link key={item.path} href={item.path}>
+                  <span
+                    className={`block whitespace-nowrap border-b-2 px-2 py-1 text-[12px] cursor-pointer ${
+                      isActive
+                        ? "border-[hsl(var(--bp-accent))] text-[hsl(var(--bp-text))]"
+                        : "border-transparent text-[hsl(var(--bp-text-muted))]"
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                </Link>
+              );
+            })}
+          </nav>
+        </header>
 
-        {/* Right: detail pane (conditional) */}
-        {rightPanel && (
-          <aside className="w-[380px] flex-shrink-0 border-l border-[hsl(var(--bp-line-faint))] overflow-y-auto overscroll-contain glass"
-            style={{ background: "rgba(10, 22, 40, 0.7)" }}
-          >
-            {rightPanel}
-          </aside>
-        )}
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+            {children}
+          </div>
+
+          {rightPanel && (
+            <aside className="max-h-[45%] w-full flex-shrink-0 overflow-y-auto overscroll-contain border-t border-[hsl(var(--bp-line-faint))] bg-[hsl(var(--bp-surface))] md:max-h-none md:w-[380px] md:border-l md:border-t-0">
+              {rightPanel}
+            </aside>
+          )}
+        </div>
       </div>
     </div>
   );
