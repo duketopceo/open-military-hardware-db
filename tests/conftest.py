@@ -3,6 +3,7 @@ Shared pytest fixtures for the military hardware database tests.
 """
 import pytest
 from fastapi.testclient import TestClient
+
 from api.main import app
 
 
@@ -27,5 +28,5 @@ def db_connection():
 @pytest.fixture(scope="session")
 def all_platforms(client):
     """Fetch all platform IDs for parametrized tests."""
-    resp = client.get("/api/v1/platforms?limit=200")
+    resp = client.get("/api/v1/platforms?limit=500")
     return resp.json()["platforms"]

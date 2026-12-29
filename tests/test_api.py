@@ -15,7 +15,7 @@ class TestRoot:
     def test_root_has_version(self, client):
         data = client.get("/").json()
         assert "version" in data
-        assert data["version"] == "2.1.0"
+        assert data["version"] == "4.0.0"
 
     def test_root_has_endpoints(self, client):
         data = client.get("/").json()
