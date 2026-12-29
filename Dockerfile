@@ -28,8 +28,10 @@ COPY data/sql/military_hardware.db ./data/sql/military_hardware.db
 COPY data/json/platforms.json ./data/json/platforms.json
 COPY schemas/ ./schemas/
 
-# Create non-root user
-RUN adduser --disabled-password --gecos "" appuser
+# Create non-root user and give it ownership of the SQLite data directory.
+# The API sets journal_mode=WAL on connect, which needs write access even for reads.
+RUN adduser --disabled-password --gecos "" appuser && \
+    chown -R appuser:appuser /app/data
 USER appuser
 
 EXPOSE 8000
