@@ -1,5 +1,5 @@
 -- ============================================================================
--- OPEN MILITARY HARDWARE DATABASE - Schema v1.0
+-- OPEN MILITARY HARDWARE DATABASE - Schema v4.0 (historical coverage metadata)
 -- PostgreSQL / SQLite compatible (uses standard SQL types)
 -- ============================================================================
 -- Run order: This file first, then 002_create_indexes.sql, then 003_seed_enums.sql
@@ -34,6 +34,20 @@ CREATE TABLE IF NOT EXISTS countries (
     region          TEXT                         -- 'NATO', 'Asia-Pacific', etc.
 );
 
+CREATE TABLE IF NOT EXISTS eras (
+    era_id          TEXT PRIMARY KEY,           -- 'pioneer', 'wwi', 'interwar', ...
+    era_name        TEXT NOT NULL,
+    start_year      INTEGER NOT NULL,
+    end_year        INTEGER,                    -- NULL for the current era
+    description     TEXT
+);
+
+CREATE TABLE IF NOT EXISTS role_types (
+    role_type_id    TEXT PRIMARY KEY,           -- 'offensive', 'defensive', ...
+    role_type_name  TEXT NOT NULL,
+    description     TEXT
+);
+
 -- ----------------------------------------------------------------------------
 -- CORE PLATFORM TABLE
 -- ----------------------------------------------------------------------------
@@ -54,7 +68,13 @@ CREATE TABLE IF NOT EXISTS platforms (
     production_end_year     INTEGER,                -- NULL if still in production
     units_built             INTEGER,
     units_built_approx      BOOLEAN DEFAULT FALSE,  -- TRUE if estimate
+    retired_year            INTEGER,                -- service retirement year (if retired)
+    expected_service_year   INTEGER,                -- projected service entry for in-development systems
     status_id               TEXT REFERENCES platform_statuses(status_id),
+    role_type               TEXT REFERENCES role_types(role_type_id),
+    era_id                  TEXT REFERENCES eras(era_id),
+    tags_json               TEXT DEFAULT '[]',      -- JSON array of lowercase filter tags
+    data_notes              TEXT,                    -- provenance / data-quality notes
     description             TEXT,                    -- brief operational summary
     created_at              TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at              TIMESTAMP DEFAULT CURRENT_TIMESTAMP
