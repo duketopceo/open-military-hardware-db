@@ -71,6 +71,10 @@ jobs:
           pip install -r requirements.txt
           pip install pytest pytest-cov
 
+      - name: Build SQLite dataset
+        run: |
+          python scripts/exporters/export_all.py
+
       - name: Run tests
         run: |
           pytest tests/ -v --tb=short --cov=api --cov-report=term-missing
