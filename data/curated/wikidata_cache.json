@@ -1,0 +1,891 @@
+{
+  "2s3-akatsiya": {
+    "missing": false,
+    "qid": "Q222807",
+    "requested": "2S3 Akatsiya",
+    "title": "2S3 Akatsiya",
+    "url": "https://en.wikipedia.org/wiki/2S3_Akatsiya"
+  },
+  "a7v": {
+    "missing": false,
+    "qid": "Q239364",
+    "requested": "A7V",
+    "title": "A7V",
+    "url": "https://en.wikipedia.org/wiki/A7V"
+  },
+  "admiral-kuznetsov": {
+    "missing": false,
+    "qid": "Q2442930",
+    "requested": "Admiral Kuznetsov",
+    "title": "Admiral Kuznetsov",
+    "url": "https://en.wikipedia.org/wiki/Admiral_Kuznetsov"
+  },
+  "airco-dh-4": {
+    "missing": false,
+    "qid": "Q408463",
+    "requested": "Airco DH.4",
+    "title": "Airco DH.4",
+    "url": "https://en.wikipedia.org/wiki/Airco_DH.4"
+  },
+  "ak-47": {
+    "missing": false,
+    "qid": "Q37116",
+    "requested": "AK-47",
+    "title": "AK-47",
+    "url": "https://en.wikipedia.org/wiki/AK-47"
+  },
+  "akagi": {
+    "missing": false,
+    "qid": "Q320967",
+    "requested": "Japanese aircraft carrier Akagi",
+    "title": "Japanese aircraft carrier Akagi",
+    "url": "https://en.wikipedia.org/wiki/Japanese_aircraft_carrier_Akagi"
+  },
+  "akula-class-submarine": {
+    "missing": false,
+    "qid": "Q876616",
+    "requested": "Akula-class submarine",
+    "title": "Akula-class submarine",
+    "url": "https://en.wikipedia.org/wiki/Akula-class_submarine"
+  },
+  "amx-30": {
+    "missing": false,
+    "qid": "Q167441",
+    "requested": "AMX-30",
+    "title": "AMX-30",
+    "url": "https://en.wikipedia.org/wiki/AMX-30"
+  },
+  "amx-56-leclerc": {
+    "missing": false,
+    "qid": "Q242398",
+    "requested": "AMX Leclerc",
+    "title": "Leclerc (tank)",
+    "url": "https://en.wikipedia.org/wiki/Leclerc_(tank)"
+  },
+  "aster-missile": {
+    "missing": false,
+    "qid": "Q747354",
+    "requested": "Aster (missile family)",
+    "title": "Aster (missile family)",
+    "url": "https://en.wikipedia.org/wiki/Aster_(missile_family)"
+  },
+  "avro-lancaster": {
+    "missing": false,
+    "qid": "Q203622",
+    "requested": "Avro Lancaster",
+    "title": "Avro Lancaster",
+    "url": "https://en.wikipedia.org/wiki/Avro_Lancaster"
+  },
+  "avro-vulcan": {
+    "missing": false,
+    "qid": "Q218931",
+    "requested": "Avro Vulcan",
+    "title": "Avro Vulcan",
+    "url": "https://en.wikipedia.org/wiki/Avro_Vulcan"
+  },
+  "bayraktar-tb2": {
+    "missing": false,
+    "qid": "Q17501733",
+    "requested": "Bayraktar TB2",
+    "title": "Baykar Bayraktar TB2",
+    "url": "https://en.wikipedia.org/wiki/Baykar_Bayraktar_TB2"
+  },
+  "bazooka": {
+    "missing": false,
+    "qid": "Q319432",
+    "requested": "Bazooka",
+    "title": "Bazooka",
+    "url": "https://en.wikipedia.org/wiki/Bazooka"
+  },
+  "bell-uh-1-iroquois": {
+    "missing": false,
+    "qid": "Q154106",
+    "requested": "Bell UH-1 Iroquois",
+    "title": "Bell UH-1 Iroquois",
+    "url": "https://en.wikipedia.org/wiki/Bell_UH-1_Iroquois"
+  },
+  "bleriot-xi": {
+    "missing": false,
+    "qid": "Q887098",
+    "requested": "Bl\u00e9riot XI",
+    "title": "Bl\u00e9riot XI",
+    "url": "https://en.wikipedia.org/wiki/Bl%C3%A9riot_XI"
+  },
+  "bm-21-grad": {
+    "missing": false,
+    "qid": "Q270289",
+    "requested": "BM-21 Grad",
+    "title": "BM-21 Grad",
+    "url": "https://en.wikipedia.org/wiki/BM-21_Grad"
+  },
+  "bmp-1": {
+    "missing": false,
+    "qid": "Q155494",
+    "requested": "BMP-1",
+    "title": "BMP-1",
+    "url": "https://en.wikipedia.org/wiki/BMP-1"
+  },
+  "bmp-2": {
+    "missing": false,
+    "qid": "Q160357",
+    "requested": "BMP-2",
+    "title": "BMP-2",
+    "url": "https://en.wikipedia.org/wiki/BMP-2"
+  },
+  "boeing-b-17-flying-fortress": {
+    "missing": false,
+    "qid": "Q185000",
+    "requested": "Boeing B-17 Flying Fortress",
+    "title": "Boeing B-17 Flying Fortress",
+    "url": "https://en.wikipedia.org/wiki/Boeing_B-17_Flying_Fortress"
+  },
+  "boeing-b-29-superfortress": {
+    "missing": false,
+    "qid": "Q184870",
+    "requested": "Boeing B-29 Superfortress",
+    "title": "Boeing B-29 Superfortress",
+    "url": "https://en.wikipedia.org/wiki/Boeing_B-29_Superfortress"
+  },
+  "brahmos": {
+    "missing": false,
+    "qid": "Q856699",
+    "requested": "BrahMos",
+    "title": "BrahMos",
+    "url": "https://en.wikipedia.org/wiki/BrahMos"
+  },
+  "bt-7": {
+    "missing": false,
+    "qid": "Q787729",
+    "requested": "BT-7",
+    "title": "BT-7",
+    "url": "https://en.wikipedia.org/wiki/BT-7"
+  },
+  "btr-60": {
+    "missing": false,
+    "qid": "Q159911",
+    "requested": "BTR-60",
+    "title": "BTR-60",
+    "url": "https://en.wikipedia.org/wiki/BTR-60"
+  },
+  "btr-80": {
+    "missing": false,
+    "qid": "Q477818",
+    "requested": "BTR-80",
+    "title": "BTR-80",
+    "url": "https://en.wikipedia.org/wiki/BTR-80"
+  },
+  "challenger-1": {
+    "missing": false,
+    "qid": "Q722813",
+    "requested": "Challenger 1",
+    "title": "Challenger 1",
+    "url": "https://en.wikipedia.org/wiki/Challenger_1"
+  },
+  "chengdu-j-10": {
+    "missing": false,
+    "qid": "Q635779",
+    "requested": "Chengdu J-10",
+    "title": "Chengdu J-10",
+    "url": "https://en.wikipedia.org/wiki/Chengdu_J-10"
+  },
+  "churchill-tank": {
+    "missing": false,
+    "qid": "Q696182",
+    "requested": "Churchill tank",
+    "title": "Churchill tank",
+    "url": "https://en.wikipedia.org/wiki/Churchill_tank"
+  },
+  "dassault-mirage-iii": {
+    "missing": false,
+    "qid": "Q234371",
+    "requested": "Dassault Mirage III",
+    "title": "Dassault Mirage III",
+    "url": "https://en.wikipedia.org/wiki/Dassault_Mirage_III"
+  },
+  "df-21": {
+    "missing": false,
+    "qid": "Q425558",
+    "requested": "DF-21",
+    "title": "DF-21",
+    "url": "https://en.wikipedia.org/wiki/DF-21"
+  },
+  "douglas-sbd-dauntless": {
+    "missing": false,
+    "qid": "Q118070",
+    "requested": "Douglas SBD Dauntless",
+    "title": "Douglas SBD Dauntless",
+    "url": "https://en.wikipedia.org/wiki/Douglas_SBD_Dauntless"
+  },
+  "enterprise-cv-6": {
+    "missing": false,
+    "qid": "Q369987",
+    "requested": "USS Enterprise (CV-6)",
+    "title": "USS Enterprise (CV-6)",
+    "url": "https://en.wikipedia.org/wiki/USS_Enterprise_(CV-6)"
+  },
+  "exocet": {
+    "missing": false,
+    "qid": "Q150570",
+    "requested": "Exocet",
+    "title": "Exocet",
+    "url": "https://en.wikipedia.org/wiki/Exocet"
+  },
+  "fletcher-class-destroyer": {
+    "missing": false,
+    "qid": "Q1428155",
+    "requested": "Fletcher-class destroyer",
+    "title": "Fletcher-class destroyer",
+    "url": "https://en.wikipedia.org/wiki/Fletcher-class_destroyer"
+  },
+  "flower-class-corvette": {
+    "missing": false,
+    "qid": "Q404394",
+    "requested": "Flower-class corvette",
+    "title": "Flower-class corvette",
+    "url": "https://en.wikipedia.org/wiki/Flower-class_corvette"
+  },
+  "focke-wulf-fw-190": {
+    "missing": false,
+    "qid": "Q34775",
+    "requested": "Focke-Wulf Fw 190",
+    "title": "Focke-Wulf Fw 190",
+    "url": "https://en.wikipedia.org/wiki/Focke-Wulf_Fw_190"
+  },
+  "fokker-dr-i": {
+    "missing": false,
+    "qid": "Q156753",
+    "requested": "Fokker Dr.I",
+    "title": "Fokker Dr.I",
+    "url": "https://en.wikipedia.org/wiki/Fokker_Dr.I"
+  },
+  "gato-class-submarine": {
+    "missing": false,
+    "qid": "Q1144934",
+    "requested": "Gato-class submarine",
+    "title": "Gato-class submarine",
+    "url": "https://en.wikipedia.org/wiki/Gato-class_submarine"
+  },
+  "gmlrs": {
+    "missing": false,
+    "qid": "Q328978",
+    "requested": "Guided Multiple Launch Rocket System",
+    "title": "M270 Multiple Launch Rocket System",
+    "url": "https://en.wikipedia.org/wiki/M270_Multiple_Launch_Rocket_System"
+  },
+  "gotha-g-v": {
+    "missing": false,
+    "qid": "Q507530",
+    "requested": "Gotha G.V",
+    "title": "Gotha G.V",
+    "url": "https://en.wikipedia.org/wiki/Gotha_G.V"
+  },
+  "hal-tejas": {
+    "missing": false,
+    "qid": "Q175940",
+    "requested": "HAL Tejas",
+    "title": "HAL Tejas",
+    "url": "https://en.wikipedia.org/wiki/HAL_Tejas"
+  },
+  "halifax-class-frigate": {
+    "missing": false,
+    "qid": "Q177552",
+    "requested": "Halifax-class frigate",
+    "title": "Halifax-class frigate",
+    "url": "https://en.wikipedia.org/wiki/Halifax-class_frigate"
+  },
+  "hawker-hurricane": {
+    "missing": false,
+    "qid": "Q194251",
+    "requested": "Hawker Hurricane",
+    "title": "Hawker Hurricane",
+    "url": "https://en.wikipedia.org/wiki/Hawker_Hurricane"
+  },
+  "hawker-siddeley-harrier": {
+    "missing": false,
+    "qid": "Q725313",
+    "requested": "Hawker Siddeley Harrier",
+    "title": "Hawker Siddeley Harrier",
+    "url": "https://en.wikipedia.org/wiki/Hawker_Siddeley_Harrier"
+  },
+  "hms-dreadnought-1906": {
+    "missing": false,
+    "qid": "Q308909",
+    "requested": "HMS Dreadnought (1906)",
+    "title": "HMS Dreadnought (1906)",
+    "url": "https://en.wikipedia.org/wiki/HMS_Dreadnought_(1906)"
+  },
+  "hms-hood": {
+    "missing": false,
+    "qid": "Q220239",
+    "requested": "HMS Hood",
+    "title": "HMS Hood",
+    "url": "https://en.wikipedia.org/wiki/HMS_Hood"
+  },
+  "hms-invincible-1907": {
+    "missing": false,
+    "qid": "Q907980",
+    "requested": "HMS Invincible (1907)",
+    "title": "HMS Invincible (1907)",
+    "url": "https://en.wikipedia.org/wiki/HMS_Invincible_(1907)"
+  },
+  "iai-kfir": {
+    "missing": false,
+    "qid": "Q44848",
+    "requested": "IAI Kfir",
+    "title": "IAI Kfir",
+    "url": "https://en.wikipedia.org/wiki/IAI_Kfir"
+  },
+  "ilyushin-il-2": {
+    "missing": false,
+    "qid": "Q211443",
+    "requested": "Ilyushin Il-2",
+    "title": "Ilyushin Il-2",
+    "url": "https://en.wikipedia.org/wiki/Ilyushin_Il-2"
+  },
+  "iowa-class-battleship": {
+    "missing": false,
+    "qid": "Q752208",
+    "requested": "Iowa-class battleship",
+    "title": "Iowa-class battleship",
+    "url": "https://en.wikipedia.org/wiki/Iowa-class_battleship"
+  },
+  "is-2": {
+    "missing": false,
+    "qid": "Q1066792",
+    "requested": "IS-2",
+    "title": "IS-2",
+    "url": "https://en.wikipedia.org/wiki/IS-2"
+  },
+  "iskander-m": {
+    "missing": false,
+    "qid": "Q483042",
+    "requested": "9K720 Iskander",
+    "title": "9K720 Iskander",
+    "url": "https://en.wikipedia.org/wiki/9K720_Iskander"
+  },
+  "junkers-ju-87-stuka": {
+    "missing": false,
+    "qid": "Q26795",
+    "requested": "Junkers Ju 87",
+    "title": "Junkers Ju 87",
+    "url": "https://en.wikipedia.org/wiki/Junkers_Ju_87"
+  },
+  "k9-thunder": {
+    "missing": false,
+    "qid": "Q488232",
+    "requested": "K9 Thunder",
+    "title": "K9 Thunder",
+    "url": "https://en.wikipedia.org/wiki/K9_Thunder"
+  },
+  "katyusha-bm-13": {
+    "missing": false,
+    "qid": "Q192223",
+    "requested": "Katyusha rocket launcher",
+    "title": "Katyusha rocket launcher",
+    "url": "https://en.wikipedia.org/wiki/Katyusha_rocket_launcher"
+  },
+  "kirov-class-battlecruiser": {
+    "missing": false,
+    "qid": "Q521029",
+    "requested": "Kirov-class battlecruiser",
+    "title": "Kirov-class battlecruiser",
+    "url": "https://en.wikipedia.org/wiki/Kirov-class_battlecruiser"
+  },
+  "la-fayette-class-frigate": {
+    "missing": false,
+    "qid": "Q1202610",
+    "requested": "La Fayette-class frigate",
+    "title": "La Fayette-class frigate",
+    "url": "https://en.wikipedia.org/wiki/La_Fayette-class_frigate"
+  },
+  "leopard-1": {
+    "missing": false,
+    "qid": "Q153440",
+    "requested": "Leopard 1",
+    "title": "Leopard 1",
+    "url": "https://en.wikipedia.org/wiki/Leopard_1"
+  },
+  "liberty-ship": {
+    "missing": false,
+    "qid": "Q593485",
+    "requested": "Liberty ship",
+    "title": "Liberty ship",
+    "url": "https://en.wikipedia.org/wiki/Liberty_ship"
+  },
+  "m1903-springfield": {
+    "missing": false,
+    "qid": "Q217153",
+    "requested": "M1903_Springfield",
+    "title": "M1903 Springfield",
+    "url": "https://en.wikipedia.org/wiki/M1903_Springfield"
+  },
+  "m4-sherman": {
+    "missing": false,
+    "qid": "Q191643",
+    "requested": "M4 Sherman",
+    "title": "M4 Sherman",
+    "url": "https://en.wikipedia.org/wiki/M4_Sherman"
+  },
+  "m48-patton": {
+    "missing": false,
+    "qid": "Q160327",
+    "requested": "M48 Patton",
+    "title": "M48 Patton",
+    "url": "https://en.wikipedia.org/wiki/M48_Patton"
+  },
+  "m60-patton": {
+    "missing": false,
+    "qid": "Q382421",
+    "requested": "M60 Patton",
+    "title": "M60 tank",
+    "url": "https://en.wikipedia.org/wiki/M60_tank"
+  },
+  "mark-14-torpedo": {
+    "missing": false,
+    "qid": "Q4380971",
+    "requested": "Mark 14 torpedo",
+    "title": "Mark 14 torpedo",
+    "url": "https://en.wikipedia.org/wiki/Mark_14_torpedo"
+  },
+  "mark-i-tank": {
+    "missing": false,
+    "qid": "Q105272093",
+    "requested": "Mark I tank",
+    "title": "British heavy tanks of the First World War",
+    "url": "https://en.wikipedia.org/wiki/British_heavy_tanks_of_the_First_World_War"
+  },
+  "matilda-ii": {
+    "missing": false,
+    "qid": "Q502412",
+    "requested": "Matilda II",
+    "title": "Matilda II",
+    "url": "https://en.wikipedia.org/wiki/Matilda_II"
+  },
+  "merkava-mk4": {
+    "missing": false,
+    "qid": "Q190986",
+    "requested": "Merkava",
+    "title": "Merkava",
+    "url": "https://en.wikipedia.org/wiki/Merkava"
+  },
+  "messerschmitt-bf-109": {
+    "missing": false,
+    "qid": "Q155639",
+    "requested": "Messerschmitt Bf 109",
+    "title": "Messerschmitt Bf 109",
+    "url": "https://en.wikipedia.org/wiki/Messerschmitt_Bf_109"
+  },
+  "mikoyan-mig-15": {
+    "missing": false,
+    "qid": "Q187377",
+    "requested": "Mikoyan-Gurevich MiG-15",
+    "title": "Mikoyan-Gurevich MiG-15",
+    "url": "https://en.wikipedia.org/wiki/Mikoyan-Gurevich_MiG-15"
+  },
+  "mikoyan-mig-21": {
+    "missing": false,
+    "qid": "Q150609",
+    "requested": "Mikoyan-Gurevich MiG-21",
+    "title": "Mikoyan-Gurevich MiG-21",
+    "url": "https://en.wikipedia.org/wiki/Mikoyan-Gurevich_MiG-21"
+  },
+  "mikoyan-mig-25": {
+    "missing": false,
+    "qid": "Q199570",
+    "requested": "Mikoyan-Gurevich MiG-25",
+    "title": "Mikoyan-Gurevich MiG-25",
+    "url": "https://en.wikipedia.org/wiki/Mikoyan-Gurevich_MiG-25"
+  },
+  "mil-mi-24": {
+    "missing": false,
+    "qid": "Q155651",
+    "requested": "Mil Mi-24",
+    "title": "Mil Mi-24",
+    "url": "https://en.wikipedia.org/wiki/Mil_Mi-24"
+  },
+  "mil-mi-8": {
+    "missing": false,
+    "qid": "Q155635",
+    "requested": "Mil Mi-8",
+    "title": "Mil Mi-8",
+    "url": "https://en.wikipedia.org/wiki/Mil_Mi-8"
+  },
+  "mitsubishi-a6m-zero": {
+    "missing": false,
+    "qid": "Q40156",
+    "requested": "Mitsubishi A6M Zero",
+    "title": "Mitsubishi A6M Zero",
+    "url": "https://en.wikipedia.org/wiki/Mitsubishi_A6M_Zero"
+  },
+  "north-american-f-86-sabre": {
+    "missing": false,
+    "qid": "Q153826",
+    "requested": "North American F-86 Sabre",
+    "title": "North American F-86 Sabre",
+    "url": "https://en.wikipedia.org/wiki/North_American_F-86_Sabre"
+  },
+  "north-american-p-51-mustang": {
+    "missing": false,
+    "qid": "Q192075",
+    "requested": "North American P-51 Mustang",
+    "title": "North American P-51 Mustang",
+    "url": "https://en.wikipedia.org/wiki/North_American_P-51_Mustang"
+  },
+  "panavia-tornado": {
+    "missing": false,
+    "qid": "Q152200",
+    "requested": "Panavia Tornado",
+    "title": "Panavia Tornado",
+    "url": "https://en.wikipedia.org/wiki/Panavia_Tornado"
+  },
+  "panzer-iv": {
+    "missing": false,
+    "qid": "Q12186",
+    "requested": "Panzer IV",
+    "title": "Panzer IV",
+    "url": "https://en.wikipedia.org/wiki/Panzer_IV"
+  },
+  "panzer-v-panther": {
+    "missing": false,
+    "qid": "Q151960",
+    "requested": "Panther tank",
+    "title": "Panther tank",
+    "url": "https://en.wikipedia.org/wiki/Panther_tank"
+  },
+  "panzerfaust": {
+    "missing": false,
+    "qid": "Q159142",
+    "requested": "Panzerfaust",
+    "title": "Panzerfaust",
+    "url": "https://en.wikipedia.org/wiki/Panzerfaust"
+  },
+  "piat": {
+    "missing": false,
+    "qid": "Q326166",
+    "requested": "PIAT",
+    "title": "PIAT",
+    "url": "https://en.wikipedia.org/wiki/PIAT"
+  },
+  "polikarpov-i-16": {
+    "missing": false,
+    "qid": "Q641977",
+    "requested": "Polikarpov I-16",
+    "title": "Polikarpov I-16",
+    "url": "https://en.wikipedia.org/wiki/Polikarpov_I-16"
+  },
+  "qf-18-pounder-gun": {
+    "missing": false,
+    "qid": "Q2029338",
+    "requested": "QF 18-pounder gun",
+    "title": "QF 18-pounder gun",
+    "url": "https://en.wikipedia.org/wiki/QF_18-pounder_gun"
+  },
+  "qf-4-5-inch-howitzer": {
+    "missing": false,
+    "qid": "Q3885490",
+    "requested": "QF 4.5-inch howitzer",
+    "title": "QF 4.5-inch howitzer",
+    "url": "https://en.wikipedia.org/wiki/QF_4.5-inch_howitzer"
+  },
+  "queen-elizabeth-class-carrier": {
+    "missing": false,
+    "qid": "Q948494",
+    "requested": "Queen Elizabeth-class aircraft carrier",
+    "title": "Queen Elizabeth-class aircraft carrier",
+    "url": "https://en.wikipedia.org/wiki/Queen_Elizabeth-class_aircraft_carrier"
+  },
+  "r-360-neptune": {
+    "missing": false,
+    "qid": "Q28706540",
+    "requested": "R-360 Neptune",
+    "title": "R-360 Neptune",
+    "url": "https://en.wikipedia.org/wiki/R-360_Neptune"
+  },
+  "renault-ft": {
+    "missing": false,
+    "qid": "Q207734",
+    "requested": "Renault FT",
+    "title": "Renault FT",
+    "url": "https://en.wikipedia.org/wiki/Renault_FT"
+  },
+  "royal-aircraft-factory-be2": {
+    "missing": false,
+    "qid": "Q1189769",
+    "requested": "Royal Aircraft Factory B.E.2",
+    "title": "Royal Aircraft Factory B.E.2",
+    "url": "https://en.wikipedia.org/wiki/Royal_Aircraft_Factory_B.E.2"
+  },
+  "rpg-7": {
+    "missing": false,
+    "qid": "Q322660",
+    "requested": "RPG-7",
+    "title": "RPG-7",
+    "url": "https://en.wikipedia.org/wiki/RPG-7"
+  },
+  "saab-35-draken": {
+    "missing": false,
+    "qid": "Q461475",
+    "requested": "Saab 35 Draken",
+    "title": "Saab 35 Draken",
+    "url": "https://en.wikipedia.org/wiki/Saab_35_Draken"
+  },
+  "saab-jas-39-gripen": {
+    "missing": false,
+    "qid": "Q150088",
+    "requested": "Saab JAS 39 Gripen",
+    "title": "Saab JAS 39 Gripen",
+    "url": "https://en.wikipedia.org/wiki/Saab_JAS_39_Gripen"
+  },
+  "scud-b": {
+    "missing": false,
+    "qid": "Q221641",
+    "requested": "Scud missile",
+    "title": "Scud missile",
+    "url": "https://en.wikipedia.org/wiki/Scud_missile"
+  },
+  "shahed-136": {
+    "missing": false,
+    "qid": "Q109044360",
+    "requested": "HESA Shahed 136",
+    "title": "HESA Shahed 136",
+    "url": "https://en.wikipedia.org/wiki/HESA_Shahed_136"
+  },
+  "slava-class-cruiser": {
+    "missing": false,
+    "qid": "Q1359363",
+    "requested": "Slava-class cruiser",
+    "title": "Slava-class cruiser",
+    "url": "https://en.wikipedia.org/wiki/Slava-class_cruiser"
+  },
+  "sm-u-1": {
+    "missing": false,
+    "qid": "Q5551478",
+    "requested": "SM U-1",
+    "title": "German submarine U-1",
+    "url": "https://en.wikipedia.org/wiki/German_submarine_U-1"
+  },
+  "sopwith-camel": {
+    "missing": false,
+    "qid": "Q607651",
+    "requested": "Sopwith Camel",
+    "title": "Sopwith Camel",
+    "url": "https://en.wikipedia.org/wiki/Sopwith_Camel"
+  },
+  "soryu-class-submarine": {
+    "missing": false,
+    "qid": "Q278397",
+    "requested": "S\u014dry\u016b-class submarine",
+    "title": "S\u014dry\u016b-class submarine",
+    "url": "https://en.wikipedia.org/wiki/S%C5%8Dry%C5%AB-class_submarine"
+  },
+  "sovremenny-class-destroyer": {
+    "missing": false,
+    "qid": "Q1063228",
+    "requested": "Sovremenny-class destroyer",
+    "title": "Sovremenny-class destroyer",
+    "url": "https://en.wikipedia.org/wiki/Sovremenny-class_destroyer"
+  },
+  "spad-s-vii": {
+    "missing": false,
+    "qid": "Q201130",
+    "requested": "SPAD S.VII",
+    "title": "SPAD S.VII",
+    "url": "https://en.wikipedia.org/wiki/SPAD_S.VII"
+  },
+  "sukhoi-su-27": {
+    "missing": false,
+    "qid": "Q173680",
+    "requested": "Sukhoi Su-27",
+    "title": "Sukhoi Su-27",
+    "url": "https://en.wikipedia.org/wiki/Sukhoi_Su-27"
+  },
+  "supermarine-spitfire": {
+    "missing": false,
+    "qid": "Q29190",
+    "requested": "Supermarine Spitfire",
+    "title": "Supermarine Spitfire",
+    "url": "https://en.wikipedia.org/wiki/Supermarine_Spitfire"
+  },
+  "t-34": {
+    "missing": false,
+    "qid": "Q172233",
+    "requested": "T-34",
+    "title": "T-34",
+    "url": "https://en.wikipedia.org/wiki/T-34"
+  },
+  "t-54-t-55": {
+    "missing": false,
+    "qid": "Q328272",
+    "requested": "T-54/T-55",
+    "title": "T-54/T-55",
+    "url": "https://en.wikipedia.org/wiki/T-54/T-55"
+  },
+  "t-62": {
+    "missing": false,
+    "qid": "Q207618",
+    "requested": "T-62",
+    "title": "T-62",
+    "url": "https://en.wikipedia.org/wiki/T-62"
+  },
+  "t-64": {
+    "missing": false,
+    "qid": "Q270697",
+    "requested": "T-64",
+    "title": "T-64",
+    "url": "https://en.wikipedia.org/wiki/T-64"
+  },
+  "t-80": {
+    "missing": false,
+    "qid": "Q237135",
+    "requested": "T-80",
+    "title": "T-80",
+    "url": "https://en.wikipedia.org/wiki/T-80"
+  },
+  "t-90": {
+    "missing": false,
+    "qid": "Q192757",
+    "requested": "T-90",
+    "title": "T-90",
+    "url": "https://en.wikipedia.org/wiki/T-90"
+  },
+  "tallboy-bomb": {
+    "missing": false,
+    "qid": "Q1366827",
+    "requested": "Tallboy bomb",
+    "title": "Tallboy (bomb)",
+    "url": "https://en.wikipedia.org/wiki/Tallboy_(bomb)"
+  },
+  "tiger-i": {
+    "missing": false,
+    "qid": "Q151221",
+    "requested": "Tiger I",
+    "title": "Tiger I",
+    "url": "https://en.wikipedia.org/wiki/Tiger_I"
+  },
+  "tupolev-tu-95": {
+    "missing": false,
+    "qid": "Q181815",
+    "requested": "Tupolev Tu-95",
+    "title": "Tupolev Tu-95",
+    "url": "https://en.wikipedia.org/wiki/Tupolev_Tu-95"
+  },
+  "type-10": {
+    "missing": false,
+    "qid": "Q909224",
+    "requested": "Type 10",
+    "title": "Type 10",
+    "url": "https://en.wikipedia.org/wiki/Type_10"
+  },
+  "type-212-submarine": {
+    "missing": false,
+    "qid": "Q310512",
+    "requested": "Type 212 submarine",
+    "title": "Type 212A submarine",
+    "url": "https://en.wikipedia.org/wiki/Type_212A_submarine"
+  },
+  "type-38-75-mm-field-gun": {
+    "missing": false,
+    "qid": "Q265912",
+    "requested": "Type 38 75 mm field gun",
+    "title": "Type 38 75 mm field gun",
+    "url": "https://en.wikipedia.org/wiki/Type_38_75_mm_field_gun"
+  },
+  "type-45-destroyer": {
+    "missing": false,
+    "qid": "Q1073186",
+    "requested": "Type 45 destroyer",
+    "title": "Type 45 destroyer",
+    "url": "https://en.wikipedia.org/wiki/Type_45_destroyer"
+  },
+  "type-91-torpedo": {
+    "missing": false,
+    "qid": "Q2482321",
+    "requested": "Type 91 torpedo",
+    "title": "Type 91 torpedo",
+    "url": "https://en.wikipedia.org/wiki/Type_91_torpedo"
+  },
+  "type-99-tank": {
+    "missing": false,
+    "qid": "Q645845",
+    "requested": "Type 99 tank",
+    "title": "Type 99 tank",
+    "url": "https://en.wikipedia.org/wiki/Type_99_tank"
+  },
+  "type-vii-u-boat": {
+    "missing": false,
+    "qid": "Q167991",
+    "requested": "Type VII submarine",
+    "title": "Type VII submarine",
+    "url": "https://en.wikipedia.org/wiki/Type_VII_submarine"
+  },
+  "typhoon-class-submarine": {
+    "missing": false,
+    "qid": "Q330080",
+    "requested": "Typhoon-class submarine",
+    "title": "Typhoon-class submarine",
+    "url": "https://en.wikipedia.org/wiki/Typhoon-class_submarine"
+  },
+  "uss-texas-bb-35": {
+    "missing": false,
+    "qid": "Q1500182",
+    "requested": "USS Texas (BB-35)",
+    "title": "USS Texas (BB-35)",
+    "url": "https://en.wikipedia.org/wiki/USS_Texas_(BB-35)"
+  },
+  "v-1-flying-bomb": {
+    "missing": false,
+    "qid": "Q153348",
+    "requested": "V-1 flying bomb",
+    "title": "V-1 flying bomb",
+    "url": "https://en.wikipedia.org/wiki/V-1_flying_bomb"
+  },
+  "v-2-rocket": {
+    "missing": false,
+    "qid": "Q174640",
+    "requested": "V-2 rocket",
+    "title": "V-2 rocket",
+    "url": "https://en.wikipedia.org/wiki/V-2_rocket"
+  },
+  "vickers-machine-gun": {
+    "missing": false,
+    "qid": "Q754800",
+    "requested": "Vickers machine gun",
+    "title": "Vickers machine gun",
+    "url": "https://en.wikipedia.org/wiki/Vickers_machine_gun"
+  },
+  "vickers-vimy": {
+    "missing": false,
+    "qid": "Q855385",
+    "requested": "Vickers Vimy",
+    "title": "Vickers Vimy",
+    "url": "https://en.wikipedia.org/wiki/Vickers_Vimy"
+  },
+  "visby-class-corvette": {
+    "missing": false,
+    "qid": "Q762384",
+    "requested": "Visby-class corvette",
+    "title": "Visby-class corvette",
+    "url": "https://en.wikipedia.org/wiki/Visby-class_corvette"
+  },
+  "yamato": {
+    "missing": false,
+    "qid": "Q215010",
+    "requested": "Japanese battleship Yamato",
+    "title": "Japanese battleship Yamato",
+    "url": "https://en.wikipedia.org/wiki/Japanese_battleship_Yamato"
+  },
+  "zala-lancet": {
+    "missing": false,
+    "qid": "Q113841561",
+    "requested": "ZALA Lancet",
+    "title": "ZALA Lancet",
+    "url": "https://en.wikipedia.org/wiki/ZALA_Lancet"
+  },
+  "zsu-23-4-shilka": {
+    "missing": false,
+    "qid": "Q136457",
+    "requested": "ZSU-23-4 Shilka",
+    "title": "ZSU-23-4 Shilka",
+    "url": "https://en.wikipedia.org/wiki/ZSU-23-4_Shilka"
+  }
+}
