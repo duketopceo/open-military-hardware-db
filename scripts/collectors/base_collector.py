@@ -3,14 +3,12 @@ Base collector class for military hardware data sources.
 All source-specific collectors inherit from this.
 """
 
+import hashlib
 import logging
 import time
-import hashlib
-import json
 from abc import ABC, abstractmethod
-from pathlib import Path
 from datetime import datetime
-from typing import Optional
+from pathlib import Path
 
 import requests
 from bs4 import BeautifulSoup
@@ -47,7 +45,7 @@ class BaseCollector(ABC):
 
     def __init__(
         self,
-        cache_dir: Optional[Path] = None,
+        cache_dir: Path | None = None,
         rate_limit: float = 1.0,
         user_agent: str = "OpenMilitaryHardwareDB/1.0 (Research Project; github.com/duketopceo/open-military-hardware-db)",
     ):
@@ -68,7 +66,7 @@ class BaseCollector(ABC):
         """Generate a filesystem-safe cache key from URL."""
         return hashlib.md5(url.encode()).hexdigest()
 
-    def _get_cached(self, url: str) -> Optional[str]:
+    def _get_cached(self, url: str) -> str | None:
         """Check if we have a cached response for this URL."""
         cache_file = self.cache_dir / f"{self._cache_key(url)}.html"
         if cache_file.exists():
@@ -83,7 +81,7 @@ class BaseCollector(ABC):
         cache_file = self.cache_dir / f"{self._cache_key(url)}.html"
         cache_file.write_text(content, encoding="utf-8")
 
-    def fetch_page(self, url: str, use_cache: bool = True) -> Optional[BeautifulSoup]:
+    def fetch_page(self, url: str, use_cache: bool = True) -> BeautifulSoup | None:
         """
         Fetch a page with rate limiting and caching.
         Returns a BeautifulSoup object or None on failure.
@@ -122,13 +120,12 @@ class BaseCollector(ABC):
         }
 
     @abstractmethod
-    def collect_platform(self, url: str) -> Optional[dict]:
+    def collect_platform(self, url: str) -> dict | None:
         """
         Collect data for a single platform from a URL.
         Returns a dict matching the platform JSON schema, or None on failure.
         Must be implemented by each source-specific collector.
         """
-        pass
 
     @abstractmethod
     def search_platforms(self, query: str) -> list[dict]:
@@ -136,7 +133,6 @@ class BaseCollector(ABC):
         Search the source for platforms matching a query.
         Returns a list of {name, url} dicts.
         """
-        pass
 
     def collect_batch(self, urls: list[str]) -> list[dict]:
         """Collect data for multiple platforms."""
@@ -149,6 +145,6 @@ class BaseCollector(ABC):
                     logger.info(f"Collected: {data.get('common_name', 'Unknown')}")
                 else:
                     logger.warning(f"No data extracted from {url}")
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - one failing URL must not abort the batch
                 logger.error(f"Error collecting {url}: {e}")
         return results

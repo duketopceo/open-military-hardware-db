@@ -4,7 +4,6 @@ Fixes: XX country codes, missing economics stubs, manufacturer normalization.
 Run: python scripts/fix_data_quality.py
 """
 import json
-import sqlite3
 from pathlib import Path
 
 DATA_DIR = Path(__file__).parent.parent / "data"
@@ -124,7 +123,7 @@ def rebuild_db(platforms):
     sys.path.insert(0, str(Path(__file__).parent.parent))
     from scripts.exporters.export_all import export_all
     export_all(platforms)
-    print(f"\nRebuilt all exports: SQLite, CSV, SQL dump")
+    print("\nRebuilt all exports: SQLite, CSV, SQL dump")
 
 
 def verify(platforms):
@@ -139,7 +138,7 @@ def verify(platforms):
     no_econ = [p for p in platforms if not p.get("economics") or not p["economics"].get("unit_cost_usd")]
     print(f"Missing economics (no unit_cost): {len(no_econ)}")
 
-    mfrs = set(p.get("manufacturer", "") for p in platforms)
+    mfrs = {p.get("manufacturer", "") for p in platforms}
     print(f"Unique manufacturers: {len(mfrs)} (was 130)")
 
     # Check for remaining markdown/HTML in manufacturer

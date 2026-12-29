@@ -11,6 +11,10 @@ CREATE INDEX IF NOT EXISTS idx_platforms_status ON platforms(status_id);
 CREATE INDEX IF NOT EXISTS idx_platforms_manufacturer ON platforms(manufacturer);
 CREATE INDEX IF NOT EXISTS idx_platforms_service_year ON platforms(entered_service_year);
 CREATE INDEX IF NOT EXISTS idx_platforms_common_name ON platforms(common_name);
+CREATE INDEX IF NOT EXISTS idx_platforms_role_type ON platforms(role_type);
+CREATE INDEX IF NOT EXISTS idx_platforms_era ON platforms(era_id);
+CREATE INDEX IF NOT EXISTS idx_platforms_retired_year ON platforms(retired_year);
+CREATE INDEX IF NOT EXISTS idx_platforms_expected_service_year ON platforms(expected_service_year);
 
 -- Specifications
 CREATE INDEX IF NOT EXISTS idx_specs_platform ON specifications(platform_id);

@@ -3,9 +3,8 @@ GlobalSecurity.org collector for military hardware data.
 Good source for operational details and program history.
 """
 
-import re
 import logging
-from typing import Optional
+import re
 from urllib.parse import quote
 
 from bs4 import BeautifulSoup
@@ -73,7 +72,7 @@ class GlobalSecurityCollector(BaseCollector):
 
         return specs
 
-    def collect_platform(self, url: str) -> Optional[dict]:
+    def collect_platform(self, url: str) -> dict | None:
         """Collect platform data from a GlobalSecurity.org article."""
         soup = self.fetch_page(url)
         if not soup:

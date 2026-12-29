@@ -8,8 +8,8 @@ import csv
 import json
 import re
 import sys
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
 
 # ── Category and subcategory mapping ────────────────────────────────────
 CATEGORY_MAP = {
@@ -617,7 +617,7 @@ def main():
                 entry = transform_row(row)
                 platforms.append(entry)
                 print(f"  ✓ {entry['platform_id']}: {entry['common_name']}")
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - skip malformed rows and keep building the rest of the seed set
                 print(f"  ✗ Error processing {row.get('common_name', 'Unknown')}: {e}")
 
     # Sort by category then name
@@ -637,7 +637,7 @@ def main():
     for p in platforms:
         c = p["category_id"]
         cats[c] = cats.get(c, 0) + 1
-    print(f"\nBreakdown:")
+    print("\nBreakdown:")
     for cat, count in sorted(cats.items()):
         print(f"  {cat}: {count}")
 

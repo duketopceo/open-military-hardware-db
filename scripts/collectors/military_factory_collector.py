@@ -3,9 +3,8 @@ Military Factory (militaryfactory.com) collector.
 Collects from their comprehensive listing pages.
 """
 
-import re
 import logging
-from typing import Optional
+import re
 from urllib.parse import quote
 
 from bs4 import BeautifulSoup
@@ -53,7 +52,7 @@ class MilitaryFactoryCollector(BaseCollector):
 
         return specs
 
-    def collect_platform(self, url: str) -> Optional[dict]:
+    def collect_platform(self, url: str) -> dict | None:
         """
         Collect platform data from a Military Factory article.
         Returns partial data to be merged with other sources.

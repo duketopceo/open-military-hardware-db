@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { Link } from "wouter";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -142,10 +143,12 @@ export default function ComparePage() {
                     const CatIcon = CATEGORY_ICONS[p.category_id] || MissileIcon;
                     return (
                       <th key={p.platform_id} className="min-w-[160px]">
-                        <span className="flex items-center gap-1.5">
-                          <CatIcon className="w-3 h-3 opacity-50" />
-                          {p.common_name}
-                        </span>
+                        <Link href={`/platform/${p.platform_id}`}>
+                          <span className="flex items-center gap-1.5 cursor-pointer hover:text-[hsl(var(--bp-accent-text))]">
+                            <CatIcon className="w-3 h-3 opacity-50" />
+                            {p.common_name}
+                          </span>
+                        </Link>
                       </th>
                     );
                   })}
@@ -156,9 +159,12 @@ export default function ComparePage() {
                 {[
                   { label: "Designation", key: "official_designation" },
                   { label: "Category", key: "category_id" },
+                  { label: "Era", key: "era_id" },
+                  { label: "Role", key: "role_type" },
                   { label: "Manufacturer", key: "manufacturer" },
                   { label: "Country", key: "country_of_origin" },
                   { label: "Service Year", key: "entered_service_year" },
+                  { label: "Retired", key: "retired_year" },
                   { label: "Status", key: "status_id" },
                   { label: "Units Built", key: "units_built" },
                 ].map((field) => (
@@ -169,7 +175,7 @@ export default function ComparePage() {
                     {comparison.platforms.map((p: any) => (
                       <td key={p.platform_id}>
                         {field.key === "status_id" && p[field.key] ? (
-                          <span className={`tag-chip ${p[field.key] === "active" ? "active" : ""}`}>
+                          <span className={`tag-chip ${p[field.key] === "active_service" ? "active" : ""}`}>
                             {String(p[field.key]).replace(/_/g, " ")}
                           </span>
                         ) : field.key === "category_id" && p[field.key] ? (

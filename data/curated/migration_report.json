@@ -1,0 +1,65 @@
+{
+  "curated_added_count": 127,
+  "curated_issues": {},
+  "generated_on": "2026-12-29",
+  "legacy_count": 165,
+  "legacy_fix_details": {
+    "3m-543m-14-kalibr": [
+      "operators:override"
+    ],
+    "boevaya-mashina-pekhoty-3-bmp-3": [
+      "operators:override"
+    ],
+    "btiment-de-projection-et-de-commandement-bpc": [
+      "operators:override"
+    ],
+    "chengdu-j-20-20": [
+      "operators:override"
+    ],
+    "dassault-rafale": [
+      "operators:override"
+    ],
+    "f-47": [
+      "data_notes:Legacy record listed 2029 as an active service entry year; moved to projected service year."
+    ],
+    "frgate-europenne-multi-mission-fregata-europea-multi-missione-aq": [
+      "operators:override"
+    ],
+    "iron-dome-kippat-barzel": [
+      "operators:override"
+    ],
+    "kamov-ka-52": [
+      "operators:override"
+    ],
+    "m1a1-abrams-main-battle-tank": [
+      "operators:override"
+    ],
+    "mark-82-mark-83-mark-84-mk-80-series": [
+      "armaments:repaired"
+    ],
+    "object-148": [
+      "operators:override"
+    ],
+    "project-22350": [
+      "operators:override"
+    ],
+    "s-300-series-eg-s-300p-s-300v": [
+      "operators:override"
+    ],
+    "s-400-triumf": [
+      "operators:override"
+    ],
+    "sukhoi-su-57": [
+      "operators:override"
+    ],
+    "t-72-ural-object-172m": [
+      "operators:override"
+    ],
+    "type-055-destroyer": [
+      "operators:override"
+    ]
+  },
+  "legacy_fixes_applied": 18,
+  "total_platforms": 292,
+  "validation_errors": []
+}

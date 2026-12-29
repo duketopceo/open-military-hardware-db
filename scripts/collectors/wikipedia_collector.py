@@ -4,12 +4,12 @@ Uses Wikipedia's structured infoboxes as a semi-reliable data source.
 Cross-reference with other sources for verification.
 """
 
-import re
 import logging
-from typing import Optional
+import re
+from typing import ClassVar
 from urllib.parse import quote
 
-from bs4 import BeautifulSoup, Tag
+from bs4 import BeautifulSoup
 
 from .base_collector import BaseCollector
 
@@ -28,7 +28,7 @@ class WikipediaCollector(BaseCollector):
 
     # ── Infobox field mappings ──────────────────────────────────────────
     # Maps Wikipedia infobox labels → our schema fields
-    SPEC_FIELD_MAP = {
+    SPEC_FIELD_MAP: ClassVar[dict[str, str]] = {
         # Dimensions
         "length": "length_m",
         "beam": "width_m",
@@ -74,7 +74,7 @@ class WikipediaCollector(BaseCollector):
         "sensors": "radar_model",
     }
 
-    ECON_FIELD_MAP = {
+    ECON_FIELD_MAP: ClassVar[dict[str, str]] = {
         "unit cost": "unit_cost_usd",
         "programme cost": "program_cost_usd",
         "program cost": "program_cost_usd",
@@ -83,7 +83,7 @@ class WikipediaCollector(BaseCollector):
         "cost per unit": "unit_cost_usd",
     }
 
-    PLATFORM_FIELD_MAP = {
+    PLATFORM_FIELD_MAP: ClassVar[dict[str, str]] = {
         "manufacturer": "manufacturer",
         "designer": "manufacturer",
         "builder": "manufacturer",
@@ -106,7 +106,7 @@ class WikipediaCollector(BaseCollector):
         "used by": "operators_raw",
     }
 
-    def _extract_number(self, text: str) -> Optional[float]:
+    def _extract_number(self, text: str) -> float | None:
         """Extract the first number from a text string, handling commas."""
         if not text:
             return None
@@ -119,14 +119,14 @@ class WikipediaCollector(BaseCollector):
                 return None
         return None
 
-    def _extract_year(self, text: str) -> Optional[int]:
+    def _extract_year(self, text: str) -> int | None:
         """Extract a 4-digit year from text."""
         if not text:
             return None
         match = re.search(r"\b(19\d{2}|20\d{2})\b", text)
         return int(match.group()) if match else None
 
-    def _extract_usd(self, text: str) -> Optional[float]:
+    def _extract_usd(self, text: str) -> float | None:
         """Extract USD value from cost strings like 'US$78 million' or '$1.7 billion'."""
         if not text:
             return None
@@ -179,7 +179,7 @@ class WikipediaCollector(BaseCollector):
                     data[label] = val_text
         return data
 
-    def _parse_production_years(self, text: str) -> tuple[Optional[int], Optional[int]]:
+    def _parse_production_years(self, text: str) -> tuple[int | None, int | None]:
         """Parse production year ranges like '1998–present' or '1970–1990'."""
         if not text:
             return None, None
@@ -192,7 +192,7 @@ class WikipediaCollector(BaseCollector):
             end = None  # Still in production
         return start, end
 
-    def collect_platform(self, url: str) -> Optional[dict]:
+    def collect_platform(self, url: str) -> dict | None:
         """
         Collect platform data from a Wikipedia article URL.
         Returns a dict matching our JSON schema.

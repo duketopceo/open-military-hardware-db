@@ -1,6 +1,6 @@
 # Open Military Hardware DB
 
-> Comprehensive open-source OSINT database of military hardware systems with REST API and intelligence console frontend. 183 platforms, 675 citations.
+> Comprehensive open-source OSINT database of military hardware systems with REST API and intelligence console frontend. 292 platforms, 906 citations, 7 eras (v4.0.0).
 
 **Stack:** TypeScript · React 19 · Python · FastAPI · SQLite · Docker
 **Visibility:** Public
