@@ -2,9 +2,8 @@
 Pydantic response models for the military hardware API.
 Provides structured, documented responses for all endpoints.
 """
-from pydantic import BaseModel, ConfigDict, Field
-from typing import Optional
 
+from pydantic import BaseModel, ConfigDict, Field
 
 # ── Shared ───────────────────────────────────────────────────────────────────
 
@@ -21,22 +20,22 @@ class PlatformSummary(BaseModel):
     """Platform summary for list views."""
     platform_id: str
     common_name: str
-    official_designation: Optional[str] = None
-    nato_reporting_name: Optional[str] = None
+    official_designation: str | None = None
+    nato_reporting_name: str | None = None
     category_id: str
-    subcategory_id: Optional[str] = None
+    subcategory_id: str | None = None
     country_of_origin: str
     manufacturer: str
-    status_id: Optional[str] = None
-    role_type: Optional[str] = None
-    era_id: Optional[str] = None
-    entered_service_year: Optional[int] = None
-    expected_service_year: Optional[int] = None
-    retired_year: Optional[int] = None
-    units_built: Optional[int] = None
+    status_id: str | None = None
+    role_type: str | None = None
+    era_id: str | None = None
+    entered_service_year: int | None = None
+    expected_service_year: int | None = None
+    retired_year: int | None = None
+    units_built: int | None = None
     tags: list[str] = Field(default_factory=list)
-    description: Optional[str] = None
-    data_notes: Optional[str] = None
+    description: str | None = None
+    data_notes: str | None = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -63,19 +62,19 @@ class PlatformDetail(BaseModel):
     """Full platform detail with all related data."""
     platform_id: str
     common_name: str
-    official_designation: Optional[str] = None
+    official_designation: str | None = None
     category_id: str
-    subcategory_id: Optional[str] = None
+    subcategory_id: str | None = None
     country_of_origin: str
     manufacturer: str
-    status_id: Optional[str] = None
-    role_type: Optional[str] = None
-    era_id: Optional[str] = None
-    entered_service_year: Optional[int] = None
-    expected_service_year: Optional[int] = None
-    retired_year: Optional[int] = None
+    status_id: str | None = None
+    role_type: str | None = None
+    era_id: str | None = None
+    entered_service_year: int | None = None
+    expected_service_year: int | None = None
+    retired_year: int | None = None
     tags: list[str] = Field(default_factory=list)
-    data_notes: Optional[str] = None
+    data_notes: str | None = None
     specifications: dict = Field(default_factory=dict)
     economics: dict = Field(default_factory=dict)
     armaments: list[dict] = Field(default_factory=list)
@@ -108,7 +107,7 @@ class StatsResponse(BaseModel):
     decades: dict[str, int] = {}
     tags: dict[str, int] = {}
     sources_per_platform: float = 0.0
-    sipri: Optional[dict] = None
+    sipri: dict | None = None
 
 
 # ── Categories ───────────────────────────────────────────────────────────────
@@ -117,14 +116,14 @@ class Subcategory(BaseModel):
     subcategory_id: str
     category_id: str
     subcategory_name: str
-    description: Optional[str] = None
+    description: str | None = None
     platform_count: int = 0
 
 
 class Category(BaseModel):
     category_id: str
     category_name: str
-    description: Optional[str] = None
+    description: str | None = None
     subcategories: list[Subcategory] = Field(default_factory=list)
 
 
@@ -133,10 +132,10 @@ class Category(BaseModel):
 class Conflict(BaseModel):
     conflict_id: str
     conflict_name: str
-    start_year: Optional[int] = None
-    end_year: Optional[int] = None
-    region: Optional[str] = None
-    description: Optional[str] = None
+    start_year: int | None = None
+    end_year: int | None = None
+    region: str | None = None
+    description: str | None = None
     platform_count: int = 0
 
 
@@ -169,9 +168,9 @@ class RootResponse(BaseModel):
 class MilexRecord(BaseModel):
     """Military expenditure record."""
     country_name: str
-    region: Optional[str] = None
+    region: str | None = None
     year: int
-    spending_usd_m: Optional[float] = None
+    spending_usd_m: float | None = None
 
 
 class MilexResponse(BaseModel):
@@ -185,11 +184,11 @@ class CompanyRecord(BaseModel):
     company_id: int
     company_name: str
     country: str
-    year: Optional[int] = None
-    rank: Optional[int] = None
-    arms_revenue_usd_m: Optional[float] = None
-    total_revenue_usd_m: Optional[float] = None
-    arms_pct_of_total: Optional[float] = None
+    year: int | None = None
+    rank: int | None = None
+    arms_revenue_usd_m: float | None = None
+    total_revenue_usd_m: float | None = None
+    arms_pct_of_total: float | None = None
 
 
 class CompanyResponse(BaseModel):
@@ -203,17 +202,17 @@ class TransferRecord(BaseModel):
     transfer_id: int
     supplier: str
     recipient: str
-    weapon_designation: Optional[str] = None
-    weapon_description: Optional[str] = None
-    year_of_order: Optional[int] = None
-    number_ordered: Optional[int] = None
-    number_delivered: Optional[int] = None
-    delivery_years: Optional[str] = None
-    status: Optional[str] = None
-    comments: Optional[str] = None
-    sipri_tiv_per_unit: Optional[float] = None
-    sipri_tiv_total: Optional[float] = None
-    sipri_tiv_delivered: Optional[float] = None
+    weapon_designation: str | None = None
+    weapon_description: str | None = None
+    year_of_order: int | None = None
+    number_ordered: int | None = None
+    number_delivered: int | None = None
+    delivery_years: str | None = None
+    status: str | None = None
+    comments: str | None = None
+    sipri_tiv_per_unit: float | None = None
+    sipri_tiv_total: float | None = None
+    sipri_tiv_delivered: float | None = None
 
 
 class TransferResponse(BaseModel):
@@ -251,8 +250,8 @@ class TimelineResponse(BaseModel):
     """Dated platform events ordered chronologically."""
     count: int
     undated_count: int
-    earliest_year: Optional[int] = None
-    latest_year: Optional[int] = None
+    earliest_year: int | None = None
+    latest_year: int | None = None
     events: list[dict]
 
 

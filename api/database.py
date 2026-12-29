@@ -6,7 +6,7 @@ Uses a read-only SQLite database built by scripts/exporters/export_all.py.
 import json
 import sqlite3
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 from urllib.parse import urlparse
 
 DB_PATH = Path(__file__).parent.parent / "data" / "sql" / "military_hardware.db"
@@ -47,21 +47,21 @@ def serialize_platform(row: sqlite3.Row) -> dict:
 
 
 def query_platforms(
-    category: Optional[str] = None,
-    subcategory: Optional[str] = None,
-    country: Optional[str] = None,
-    status: Optional[str] = None,
-    manufacturer: Optional[str] = None,
-    role_type: Optional[str] = None,
-    era: Optional[str] = None,
-    tag: Optional[str] = None,
-    has_sources: Optional[bool] = None,
-    min_cost: Optional[float] = None,
-    max_cost: Optional[float] = None,
-    min_year: Optional[int] = None,
-    max_year: Optional[int] = None,
-    search: Optional[str] = None,
-    conflict: Optional[str] = None,
+    category: str | None = None,
+    subcategory: str | None = None,
+    country: str | None = None,
+    status: str | None = None,
+    manufacturer: str | None = None,
+    role_type: str | None = None,
+    era: str | None = None,
+    tag: str | None = None,
+    has_sources: bool | None = None,
+    min_cost: float | None = None,
+    max_cost: float | None = None,
+    min_year: int | None = None,
+    max_year: int | None = None,
+    search: str | None = None,
+    conflict: str | None = None,
     sort_by: str = "common_name",
     sort_order: str = "asc",
     limit: int = 50,
@@ -168,7 +168,7 @@ def query_platforms(
     }
 
 
-def get_platform_detail(platform_id: str) -> Optional[dict]:
+def get_platform_detail(platform_id: str) -> dict | None:
     """Get a single platform with all related data."""
     conn = get_connection()
 
@@ -390,9 +390,9 @@ def compare_platforms(platform_ids: list[str]) -> list[dict]:
 
 
 def get_sipri_milex(
-    country: Optional[str] = None,
-    year_from: Optional[int] = None,
-    year_to: Optional[int] = None,
+    country: str | None = None,
+    year_from: int | None = None,
+    year_to: int | None = None,
 ) -> list[dict]:
     """Query military expenditure data with optional filters."""
     conn = get_connection()
@@ -421,8 +421,8 @@ def get_sipri_milex(
 
 
 def get_sipri_companies(
-    year: Optional[int] = None,
-    country: Optional[str] = None,
+    year: int | None = None,
+    country: str | None = None,
     limit: int = 25,
 ) -> list[dict]:
     """Query arms companies with revenue data."""
@@ -454,10 +454,10 @@ def get_sipri_companies(
 
 
 def get_sipri_transfers(
-    recipient: Optional[str] = None,
-    weapon: Optional[str] = None,
-    year_from: Optional[int] = None,
-    year_to: Optional[int] = None,
+    recipient: str | None = None,
+    weapon: str | None = None,
+    year_from: int | None = None,
+    year_to: int | None = None,
     limit: int = 50,
 ) -> list[dict]:
     """Query US arms transfers."""
@@ -632,9 +632,9 @@ def get_facets() -> dict:
 
 
 def get_timeline(
-    category: Optional[str] = None,
-    era: Optional[str] = None,
-    role_type: Optional[str] = None,
+    category: str | None = None,
+    era: str | None = None,
+    role_type: str | None = None,
 ) -> dict:
     """Dated platform events for the historical timeline.
 

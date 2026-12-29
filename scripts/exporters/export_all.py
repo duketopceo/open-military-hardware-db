@@ -7,8 +7,8 @@ import csv
 import json
 import logging
 import sqlite3
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
@@ -175,11 +175,10 @@ def export_sql_dump(platforms: list[dict], output_dir: Path):
 
     # Generate SQL text dump
     with open(sql_path, "w", encoding="utf-8") as f:
-        f.write(f"-- Military Hardware Database SQL Dump\n")
+        f.write("-- Military Hardware Database SQL Dump\n")
         f.write(f"-- Generated: {datetime.now().isoformat()}\n")
         f.write(f"-- Platforms: {len(platforms)}\n\n")
-        for line in conn.iterdump():
-            f.write(f"{line}\n")
+        f.writelines(f"{line}\n" for line in conn.iterdump())
 
     conn.close()
     logger.info(f"Exported SQLite DB to {db_path}")

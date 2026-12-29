@@ -7,17 +7,29 @@ tags, coverage contract, timeline, audience lenses, and live facets.
 
 import logging
 import time
+
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from typing import Optional
 
 from . import database as db
 from .models import (
-    RootResponse, HealthResponse, PlatformListResponse, PlatformDetail,
-    StatsResponse, Category, Conflict, CompareResponse,
-    MilexResponse, CompanyResponse, TransferResponse, SipriStatsResponse,
-    CoverageResponse, TimelineResponse, LensesResponse, FacetsResponse,
+    Category,
+    CompanyResponse,
+    CompareResponse,
+    Conflict,
+    CoverageResponse,
+    FacetsResponse,
+    HealthResponse,
+    LensesResponse,
+    MilexResponse,
+    PlatformDetail,
+    PlatformListResponse,
+    RootResponse,
+    SipriStatsResponse,
+    StatsResponse,
+    TimelineResponse,
+    TransferResponse,
 )
 
 # ── Logging ──────────────────────────────────────────────────────────────────
@@ -70,7 +82,7 @@ async def log_requests(request: Request, call_next):
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
-    logger.error(f"Unhandled error on {request.method} {request.url.path}: {exc}", exc_info=True)
+    logger.error(f"Unhandled error on {request.method} {request.url.path}: {exc}")
     return JSONResponse(
         status_code=500,
         content={
@@ -88,7 +100,7 @@ def root():
     """API root — basic info and navigation."""
     try:
         platform_count = db.get_stats().get("platforms_count", 0)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - root must stay up even if the database is unreachable
         logger.error(f"Root count failed: {e}")
         platform_count = 0
     return {
@@ -126,7 +138,7 @@ def health():
             "database": "connected",
             "platforms_count": stats.get("platforms_count", 0),
         }
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - health must report unhealthy instead of crashing
         logger.error(f"Health check failed: {e}")
         return JSONResponse(
             status_code=503,
@@ -138,21 +150,21 @@ def health():
 
 @app.get("/api/v1/platforms", tags=["platforms"], response_model=PlatformListResponse)
 def list_platforms(
-    category: Optional[str] = Query(None, description="Filter by category ID (e.g., 'air', 'land', 'sea', 'munition')"),
-    subcategory: Optional[str] = Query(None, description="Filter by subcategory ID (e.g., 'fighter', 'tank')"),
-    country: Optional[str] = Query(None, description="Filter by country code (e.g., 'US', 'RU')"),
-    status: Optional[str] = Query(None, description="Filter by status ID (e.g., 'active', 'retired')"),
-    manufacturer: Optional[str] = Query(None, description="Partial match on manufacturer name"),
-    role_type: Optional[str] = Query(None, description="Filter by role type: offensive, defensive, dual, support, intelligence"),
-    era: Optional[str] = Query(None, description="Filter by historical era ID (e.g., 'wwii', 'cold-war')"),
-    tag: Optional[str] = Query(None, description="Filter by tag (e.g., 'stealth', 'nuclear')"),
-    has_sources: Optional[bool] = Query(None, description="When true, only platforms with at least one cited source; when false, only uncited platforms"),
-    min_cost: Optional[float] = Query(None, description="Minimum unit cost in USD"),
-    max_cost: Optional[float] = Query(None, description="Maximum unit cost in USD"),
-    min_year: Optional[int] = Query(None, description="Earliest service entry year"),
-    max_year: Optional[int] = Query(None, description="Latest service entry year"),
-    search: Optional[str] = Query(None, description="Full-text search across name, designation, description"),
-    conflict: Optional[str] = Query(None, description="Filter to platforms used in a specific conflict ID"),
+    category: str | None = Query(None, description="Filter by category ID (e.g., 'air', 'land', 'sea', 'munition')"),
+    subcategory: str | None = Query(None, description="Filter by subcategory ID (e.g., 'fighter', 'tank')"),
+    country: str | None = Query(None, description="Filter by country code (e.g., 'US', 'RU')"),
+    status: str | None = Query(None, description="Filter by status ID (e.g., 'active', 'retired')"),
+    manufacturer: str | None = Query(None, description="Partial match on manufacturer name"),
+    role_type: str | None = Query(None, description="Filter by role type: offensive, defensive, dual, support, intelligence"),
+    era: str | None = Query(None, description="Filter by historical era ID (e.g., 'wwii', 'cold-war')"),
+    tag: str | None = Query(None, description="Filter by tag (e.g., 'stealth', 'nuclear')"),
+    has_sources: bool | None = Query(None, description="When true, only platforms with at least one cited source; when false, only uncited platforms"),
+    min_cost: float | None = Query(None, description="Minimum unit cost in USD"),
+    max_cost: float | None = Query(None, description="Maximum unit cost in USD"),
+    min_year: int | None = Query(None, description="Earliest service entry year"),
+    max_year: int | None = Query(None, description="Latest service entry year"),
+    search: str | None = Query(None, description="Full-text search across name, designation, description"),
+    conflict: str | None = Query(None, description="Filter to platforms used in a specific conflict ID"),
     sort_by: str = Query("common_name", description="Sort field: common_name, entered_service_year, retired_year, expected_service_year, units_built, category_id, country_of_origin, manufacturer, role_type, era_id, status_id"),
     sort_order: str = Query("asc", description="Sort direction: asc or desc"),
     limit: int = Query(50, ge=1, le=500, description="Results per page (max 500)"),
@@ -300,9 +312,9 @@ def get_coverage():
 
 @app.get("/api/v1/timeline", tags=["analytics"], response_model=TimelineResponse)
 def get_timeline(
-    category: Optional[str] = Query(None, description="Restrict timeline to a category ID"),
-    era: Optional[str] = Query(None, description="Restrict timeline to an era ID"),
-    role_type: Optional[str] = Query(None, description="Restrict timeline to a role type"),
+    category: str | None = Query(None, description="Restrict timeline to a category ID"),
+    era: str | None = Query(None, description="Restrict timeline to an era ID"),
+    role_type: str | None = Query(None, description="Restrict timeline to a role type"),
 ):
     """
     Chronological platform events.
@@ -349,9 +361,9 @@ def get_eras():
 
 @app.get("/api/v1/sipri/expenditure", tags=["sipri"], response_model=MilexResponse)
 def sipri_expenditure(
-    country: Optional[str] = Query(None, description="Filter by country name (partial match)"),
-    year_from: Optional[int] = Query(None, description="Start year"),
-    year_to: Optional[int] = Query(None, description="End year"),
+    country: str | None = Query(None, description="Filter by country name (partial match)"),
+    year_from: int | None = Query(None, description="Start year"),
+    year_to: int | None = Query(None, description="End year"),
 ):
     """
     Military expenditure data from SIPRI.
@@ -364,8 +376,8 @@ def sipri_expenditure(
 
 @app.get("/api/v1/sipri/companies", tags=["sipri"], response_model=CompanyResponse)
 def sipri_companies(
-    year: Optional[int] = Query(None, description="Filter by year"),
-    country: Optional[str] = Query(None, description="Filter by country (partial match)"),
+    year: int | None = Query(None, description="Filter by year"),
+    country: str | None = Query(None, description="Filter by country (partial match)"),
     limit: int = Query(25, ge=1, le=100, description="Max results"),
 ):
     """
@@ -379,10 +391,10 @@ def sipri_companies(
 
 @app.get("/api/v1/sipri/transfers", tags=["sipri"], response_model=TransferResponse)
 def sipri_transfers(
-    recipient: Optional[str] = Query(None, description="Filter by recipient country (partial match)"),
-    weapon: Optional[str] = Query(None, description="Search weapon designation or description"),
-    year_from: Optional[int] = Query(None, description="Start year of order"),
-    year_to: Optional[int] = Query(None, description="End year of order"),
+    recipient: str | None = Query(None, description="Filter by recipient country (partial match)"),
+    weapon: str | None = Query(None, description="Search weapon designation or description"),
+    year_from: int | None = Query(None, description="Start year of order"),
+    year_to: int | None = Query(None, description="End year of order"),
     limit: int = Query(50, ge=1, le=500, description="Max results"),
 ):
     """

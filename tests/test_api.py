@@ -2,7 +2,6 @@
 API endpoint tests for the Open Military Hardware Database.
 Tests all 6 endpoints + health + root, edge cases, pagination, filtering.
 """
-import pytest
 
 
 # ── Root & Health ────────────────────────────────────────────────────────────

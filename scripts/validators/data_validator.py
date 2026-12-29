@@ -7,9 +7,8 @@ import json
 import logging
 import re
 from pathlib import Path
-from typing import Optional
 
-from jsonschema import validate, ValidationError
+from jsonschema import ValidationError, validate
 
 logger = logging.getLogger(__name__)
 
@@ -97,7 +96,7 @@ def normalize_country(country_str: str) -> str:
     return COUNTRY_MAP.get(clean, "XX")
 
 
-def adjust_inflation(amount: float, from_year: int, to_year: int = 2024) -> Optional[float]:
+def adjust_inflation(amount: float, from_year: int, to_year: int = 2024) -> float | None:
     """
     Adjust a USD amount from one year to another using CPI data.
     Returns the inflation-adjusted amount, or None if CPI data is missing.
@@ -121,7 +120,7 @@ def adjust_inflation(amount: float, from_year: int, to_year: int = 2024) -> Opti
     return round(amount * (to_cpi / from_cpi), 2)
 
 
-def _interpolate_cpi(year: int) -> Optional[float]:
+def _interpolate_cpi(year: int) -> float | None:
     """Linearly interpolate CPI for years not in our table."""
     years = sorted(CPI_DATA.keys())
     if year in CPI_DATA:
@@ -204,7 +203,7 @@ def generate_platform_id(name: str, designation: str = "") -> str:
     return slug[:64]  # Limit length
 
 
-def validate_platform_entry(entry: dict, schema_path: Optional[Path] = None) -> list[str]:
+def validate_platform_entry(entry: dict, schema_path: Path | None = None) -> list[str]:
     """
     Validate a platform entry against the JSON schema.
     Returns a list of validation errors (empty if valid).

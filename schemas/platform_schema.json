@@ -26,6 +26,13 @@
     },
     "development_start_year": { "type": ["integer", "null"], "minimum": 1900, "maximum": 2100 },
     "first_flight_year": { "type": ["integer", "null"], "minimum": 1900, "maximum": 2100 },
+    "era_id": { "type": ["string", "null"], "enum": ["pioneer", "wwi", "interwar", "wwii", "cold-war", "post-cold-war", "modern", null] },
+    "role_type": { "type": ["string", "null"], "enum": ["offensive", "defensive", "dual", "support", "intelligence", null] },
+    "retired_year": { "type": ["integer", "null"], "minimum": 1900, "maximum": 2100 },
+    "expected_service_year": { "type": ["integer", "null"], "minimum": 1900, "maximum": 2100 },
+    "tags": { "type": ["array", "null"], "items": { "type": "string" } },
+    "data_notes": { "type": ["string", "null"] },
+
     "entered_service_year": { "type": ["integer", "null"], "minimum": 1900, "maximum": 2100 },
     "production_start_year": { "type": ["integer", "null"], "minimum": 1900, "maximum": 2100 },
     "production_end_year": { "type": ["integer", "null"], "minimum": 1900, "maximum": 2100 },
@@ -33,7 +40,7 @@
     "units_built_approx": { "type": "boolean" },
     "status_id": {
       "type": "string",
-      "enum": ["in_production", "active_service", "limited_service", "retired", "prototype", "cancelled", "reserve"]
+      "enum": ["in_production", "active_service", "limited_service", "in_development", "retired", "prototype", "cancelled", "reserve"]
     },
     "description": { "type": ["string", "null"] },
     "specifications": {
