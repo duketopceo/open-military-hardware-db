@@ -23,10 +23,10 @@ LABEL version="3.0.0"
 # Create non-root user FIRST (so --chown works on COPY steps below)
 RUN adduser --disabled-password --gecos "" appuser
 
-# Install Node.js 20 + curl for healthchecks
+# Install Node.js 24 + curl for healthchecks
 RUN apt-get update && \
     apt-get install -y --no-install-recommends curl gnupg && \
-    curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
+    curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
     apt-get install -y --no-install-recommends nodejs && \
     apt-get purge -y gnupg && \
     apt-get autoremove -y && \
