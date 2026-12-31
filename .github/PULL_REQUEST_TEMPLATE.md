@@ -1,32 +1,14 @@
 ## Summary
 
-<!-- Brief description of changes -->
-
-## Type of Change
-
-- [ ] Feature (`feat:`)
-- [ ] Bug fix (`fix:`)
-- [ ] Documentation (`docs:`)
-- [ ] Refactor (`refactor:`)
-- [ ] Test (`test:`)
-- [ ] CI/CD (`ci:`)
-- [ ] Security (`security:`)
-- [ ] Chore (`chore:`)
+<!-- What does this PR change? -->
 
 ## Checklist
 
-- [ ] Code follows project conventions
-- [ ] Self-reviewed for correctness
-- [ ] Tests added/updated and passing
-- [ ] No secrets, tokens, or credentials committed
-- [ ] No `console.log` / `print()` debug statements left
-- [ ] CHANGELOG.md updated (if user-facing)
-- [ ] Documentation updated (if applicable)
+- [ ] If `data/json/platforms.json` changed: validated against `schemas/platform_schema.json`
+- [ ] If data changed: ran `python scripts/exporters/export_all.py` and included export outputs if intended
+- [ ] Documentation updated where needed (README, docs/, docker/)
+- [ ] Linked issue: <!-- e.g. Closes #123 -->
 
-## Testing
+## Notes for reviewers
 
-<!-- How was this tested? -->
-
-## Related Issues
-
-<!-- Link issues: Closes #XX, Fixes #XX -->
+<!-- Optional: context, tradeoffs, follow-ups -->

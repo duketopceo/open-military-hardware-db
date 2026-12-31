@@ -1,16 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, useMemo, useRef, useEffect } from "react";
-import { useSearch } from "wouter";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
+import { useSearch, Link } from "wouter";
 import {
   Search, ChevronUp, ChevronDown, X, ArrowUpDown,
-  ExternalLink, Shield,
-  DollarSign, Swords, Globe, BookOpen, Factory, ChevronRight
+  ExternalLink, ChevronRight, Factory,
 } from "lucide-react";
 import { MILITARY_ICONS, SUBCATEGORY_ICONS, MissileIcon } from "@/components/MilitaryIcons";
-import type { PlatformListResponse, PlatformDetail } from "@/lib/api";
-import { categoryConfig, statusConfig, countryFlag } from "@/lib/api";
+import type { PlatformListResponse, PlatformDetail, FacetsResponse } from "@/lib/api";
+import { statusConfig, roleTypeConfig, countryFlag, countryLabel, formatYear } from "@/lib/api";
 import { AppShell } from "@/components/AppShell";
 
 const CATEGORY_ICONS = MILITARY_ICONS;
@@ -18,222 +15,252 @@ const CATEGORY_ICONS = MILITARY_ICONS;
 const PAGE_SIZE = 50;
 
 const ROLE_TYPES = [
-  { id: "offensive", label: "OFFENSIVE", color: "var(--bp-red)" },
-  { id: "defensive", label: "DEFENSIVE", color: "var(--bp-cyan)" },
-  { id: "dual", label: "DUAL-ROLE", color: "var(--bp-accent)" },
-  { id: "support", label: "SUPPORT", color: "var(--bp-green)" },
-  { id: "intelligence", label: "INTEL", color: "var(--bp-orange)" },
+  { id: "offensive", label: "Offensive", color: "var(--bp-red)" },
+  { id: "defensive", label: "Defensive", color: "var(--bp-cyan)" },
+  { id: "dual", label: "Dual-role", color: "var(--bp-accent)" },
+  { id: "support", label: "Support", color: "var(--bp-green)" },
+  { id: "intelligence", label: "Intelligence", color: "var(--bp-orange)" },
 ];
 
-// ─── Detail Panel (Right Pane) ───
-function DetailPanel({ platform }: { platform: PlatformDetail }) {
+function humanizeKey(key: string): string {
+  return key.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
+}
+
+function DetailPanel({ platform, onClose }: { platform: PlatformDetail; onClose: () => void }) {
   const specs = platform.specifications || {};
   const econ = platform.economics || {};
   const CatIcon = CATEGORY_ICONS[platform.category_id] || MissileIcon;
 
   const filteredSpecs = Object.entries(specs).filter(
-    ([k, v]) => !k.endsWith("_id") && k !== "platform_id" && !k.includes("created_at") && !k.includes("updated_at") && v !== null && v !== undefined && v !== ""
+    ([k, v]) => !k.endsWith("_id") && k !== "platform_id" && !k.includes("created_at") && !k.includes("updated_at") && v !== null && v !== undefined && v !== "",
   );
 
   const filteredEcon = Object.entries(econ).filter(
-    ([k, v]) => !k.endsWith("_id") && k !== "platform_id" && !k.includes("created_at") && !k.includes("updated_at") && v !== null && v !== undefined && v !== ""
+    ([k, v]) => !k.endsWith("_id") && k !== "platform_id" && !k.includes("created_at") && !k.includes("updated_at") && v !== null && v !== undefined && v !== "",
   );
 
+  const status = platform.status_id ? statusConfig[platform.status_id] : null;
+
   return (
-    <div className="p-3 space-y-4 animate-in">
-      {/* Header */}
+    <div className="space-y-6 p-5">
       <div>
-        <div className="flex items-center gap-2 mb-1">
-          <CatIcon className="w-4 h-4 text-[hsl(var(--bp-accent))] opacity-70" />
-          <h2 className="text-sm font-semibold tracking-tight text-[hsl(var(--bp-text))]" data-testid="detail-name">
-            {platform.common_name}
-          </h2>
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start gap-2">
+            <CatIcon className="mt-1 h-4 w-4 flex-shrink-0 text-[hsl(var(--bp-text-muted))]" />
+            <h2 className="font-serif text-[24px] leading-tight text-[hsl(var(--bp-text))]" data-testid="detail-name">
+              {platform.common_name}
+            </h2>
+          </div>
+          <button
+            onClick={onClose}
+            aria-label="Close detail panel"
+            className="mt-1 text-[hsl(var(--bp-text-faint))] transition-colors hover:text-[hsl(var(--bp-text))]"
+          >
+            <X className="h-4 w-4" />
+          </button>
         </div>
         {platform.official_designation && (
-          <p className="text-[10px] font-mono text-[hsl(var(--bp-text-muted))] tracking-wide">{platform.official_designation}</p>
+          <p className="mt-1 pl-6 font-mono text-xs text-[hsl(var(--bp-text-muted))]">
+            {platform.official_designation}
+          </p>
         )}
-        <div className="flex flex-wrap gap-1.5 mt-2">
-          {platform.nato_reporting_name && (
-            <span className="tag-chip">NATO: {platform.nato_reporting_name}</span>
+        <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 pl-6 text-xs text-[hsl(var(--bp-text-muted))]">
+          {platform.nato_reporting_name && <span>NATO {platform.nato_reporting_name}</span>}
+          <span>{countryFlag(platform.country_of_origin)} {countryLabel(platform.country_of_origin)}</span>
+          <span>{platform.category_id}</span>
+          {platform.role_type && (
+            <span>{roleTypeConfig[platform.role_type]?.label ?? platform.role_type.replace(/_/g, " ")}</span>
           )}
-          <span className="tag-chip">{countryFlag(platform.country_of_origin)} {platform.country_of_origin}</span>
-          <span className="tag-chip">{platform.category_id}</span>
-          {(platform as any).role_type && (
-            <span className="tag-chip">{(platform as any).role_type.toUpperCase()}</span>
+          {status && (
+            <span style={{ color: status.color }}>{status.label}</span>
           )}
-          {platform.status_id && <span className="tag-chip">{platform.status_id.replace(/_/g, " ")}</span>}
         </div>
+        <Link href={`/platform/${platform.platform_id}`}>
+          <span
+            className="mt-3 ml-6 inline-flex cursor-pointer items-center gap-1 text-[13px] text-[hsl(var(--bp-accent-text))] underline-offset-4 hover:underline"
+            data-testid="link-full-record"
+          >
+            Full record <ChevronRight className="h-3.5 w-3.5" />
+          </span>
+        </Link>
       </div>
 
       {platform.description && (
-        <p className="text-[11px] text-[hsl(var(--bp-text-muted))] leading-relaxed">{platform.description}</p>
+        <p className="text-[13px] leading-relaxed text-[hsl(var(--bp-text-muted))]">{platform.description}</p>
       )}
 
-      {/* Timeline strip */}
-      {platform.entered_service_year && (
+      {(platform.entered_service_year || platform.expected_service_year) && (
         <div>
-          <p className="label-caps mb-1">Service timeline</p>
-          <div className="timeline-strip">
+          <p className="text-xs text-[hsl(var(--bp-text-faint))]">
+            Service timeline · {formatYear(platform.entered_service_year ?? platform.expected_service_year)}
+            {!platform.entered_service_year && " (projected)"}
+            {platform.retired_year ? `–${platform.retired_year}` : ""}
+          </p>
+          <div className="timeline-strip mt-1">
             <div
               className="timeline-bar"
               style={{
-                left: `${Math.max(0, ((platform.entered_service_year - 1940) / 90) * 100)}%`,
-                right: platform.status_id === "retired" ? "30%" : "2%",
+                left: `${Math.min(98, Math.max(0, (((platform.entered_service_year ?? platform.expected_service_year ?? 1900) - 1900) / 135) * 100))}%`,
+                right: platform.retired_year
+                  ? `${Math.max(2, 100 - ((platform.retired_year - 1900) / 135) * 100)}%`
+                  : "2%",
               }}
             />
-            <span className="absolute top-0 text-[9px] font-mono text-[hsl(var(--bp-text-faint))]" style={{
-              left: `${Math.max(0, ((platform.entered_service_year - 1940) / 90) * 100)}%`,
-            }}>
-              {platform.entered_service_year}
+            <span
+              className="absolute top-0 font-mono text-[11px] text-[hsl(var(--bp-text-faint))]"
+              style={{
+                left: `${Math.min(92, Math.max(0, (((platform.entered_service_year ?? platform.expected_service_year ?? 1900) - 1900) / 135) * 100))}%`,
+              }}
+            >
+              {platform.entered_service_year ?? platform.expected_service_year}
             </span>
           </div>
         </div>
       )}
 
-      {/* Specs */}
       {filteredSpecs.length > 0 && (
-        <div>
-          <p className="label-caps mb-1.5 flex items-center gap-1.5">
-            <Shield className="w-3 h-3 opacity-50" /> Specifications
-          </p>
-          <div className="space-y-0 glass rounded p-2">
+        <section>
+          <h3 className="text-xs text-[hsl(var(--bp-text-faint))]">Specifications</h3>
+          <div className="mt-1.5 border-t border-[hsl(var(--bp-line-faint))]">
             {filteredSpecs.slice(0, 15).map(([k, v]) => (
-              <div key={k} className="flex justify-between items-baseline py-1 border-b border-[hsl(var(--bp-line-faint)/0.3)] last:border-b-0">
-                <span className="text-[10px] text-[hsl(var(--bp-text-muted))]">
-                  {k.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())}
-                </span>
-                <span className="data-mono text-[10px] text-[hsl(var(--bp-text))] ml-3 text-right">
+              <div
+                key={k}
+                className="flex items-baseline justify-between gap-4 border-b border-[hsl(var(--bp-line-faint))] py-1.5"
+              >
+                <span className="text-xs text-[hsl(var(--bp-text-muted))]">{humanizeKey(k)}</span>
+                <span className="text-right font-mono text-xs text-[hsl(var(--bp-text))]">
                   {typeof v === "number" ? v.toLocaleString() : String(v)}
                 </span>
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Economics */}
       {filteredEcon.length > 0 && (
-        <div>
-          <p className="label-caps mb-1.5 flex items-center gap-1.5">
-            <DollarSign className="w-3 h-3 opacity-50" /> Economics
-          </p>
-          <div className="space-y-0 glass rounded p-2">
+        <section>
+          <h3 className="text-xs text-[hsl(var(--bp-text-faint))]">Economics</h3>
+          <div className="mt-1.5 border-t border-[hsl(var(--bp-line-faint))]">
             {filteredEcon.map(([k, v]) => {
-              let display = v;
+              let display: string;
               if (typeof v === "number" && (k.includes("cost") || k.includes("price") || k.includes("budget"))) {
                 display = `$${v.toLocaleString()}`;
+              } else {
+                display = typeof v === "number" ? v.toLocaleString() : String(v);
               }
               return (
-                <div key={k} className="flex justify-between items-baseline py-1 border-b border-[hsl(var(--bp-line-faint)/0.3)] last:border-b-0">
-                  <span className="text-[10px] text-[hsl(var(--bp-text-muted))]">
-                    {k.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())}
-                  </span>
-                  <span className="data-mono text-[10px] text-[hsl(var(--bp-text))] ml-3 text-right">
-                    {typeof display === "number" ? display.toLocaleString() : String(display)}
+                <div
+                  key={k}
+                  className="flex items-baseline justify-between gap-4 border-b border-[hsl(var(--bp-line-faint))] py-1.5"
+                >
+                  <span className="text-xs text-[hsl(var(--bp-text-muted))]">{humanizeKey(k)}</span>
+                  <span className="text-right font-mono text-xs text-[hsl(var(--bp-text))]">
+                    {display}
                   </span>
                 </div>
               );
             })}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Armaments */}
       {platform.armaments.length > 0 && (
-        <div>
-          <p className="label-caps mb-1.5 flex items-center gap-1.5">
-            <Swords className="w-3 h-3 opacity-50" /> Primary armament ({platform.armaments.length})
-          </p>
-          <div className="space-y-1">
+        <section>
+          <h3 className="text-xs text-[hsl(var(--bp-text-faint))]">Armament · {platform.armaments.length}</h3>
+          <div className="mt-1.5 border-t border-[hsl(var(--bp-line-faint))]">
             {platform.armaments.map((a, i) => (
-              <div key={i} className="glass rounded px-2 py-1.5">
-                <span className="text-[10px] font-medium text-[hsl(var(--bp-text))]">
+              <div key={i} className="border-b border-[hsl(var(--bp-line-faint))] py-1.5">
+                <span className="text-[13px] text-[hsl(var(--bp-text))]">
                   {a.weapon_name || a.armament_name || `System ${i + 1}`}
                 </span>
                 {a.weapon_type && (
-                  <span className="text-[9px] text-[hsl(var(--bp-text-faint))] ml-2">{a.weapon_type}</span>
+                  <span className="ml-2 text-xs text-[hsl(var(--bp-text-faint))]">{a.weapon_type}</span>
                 )}
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Operators */}
       {platform.operators.length > 0 && (
-        <div>
-          <p className="label-caps mb-1.5 flex items-center gap-1.5">
-            <Globe className="w-3 h-3 opacity-50" /> Operators ({platform.operators.length})
-          </p>
-          <div className="flex flex-wrap gap-1">
+        <section>
+          <h3 className="text-xs text-[hsl(var(--bp-text-faint))]">Operators · {platform.operators.length}</h3>
+          <div className="mt-2 flex flex-wrap gap-1.5">
             {platform.operators.map((op, i) => (
               <span key={i} className="tag-chip">
-                {op.country_code ? countryFlag(op.country_code) + ' ' : ''}{op.country_name || op.operator_name || op.country_code}
+                {op.country_code ? `${countryFlag(op.country_code)} ` : ""}
+                {op.country_name || op.operator_name || (op.country_code ? countryLabel(op.country_code) : "")}
                 {op.quantity ? ` (${op.quantity})` : ""}
               </span>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Conflicts */}
       {platform.conflicts.length > 0 && (
-        <div>
-          <p className="label-caps mb-1.5 flex items-center gap-1.5">
-            <Swords className="w-3 h-3 opacity-50" /> Combat history ({platform.conflicts.length})
-          </p>
-          <div className="space-y-0.5">
+        <section>
+          <h3 className="text-xs text-[hsl(var(--bp-text-faint))]">Combat history · {platform.conflicts.length}</h3>
+          <div className="mt-1.5 border-t border-[hsl(var(--bp-line-faint))]">
             {platform.conflicts.map((c, i) => (
-              <div key={i} className="flex items-center justify-between py-0.5">
-                <span className="text-[10px] text-[hsl(var(--bp-text-muted))]">{c.conflict_name}</span>
-                <span className="text-[9px] font-mono text-[hsl(var(--bp-text-faint))] tabular-nums">
+              <div
+                key={i}
+                className="flex items-baseline justify-between gap-3 border-b border-[hsl(var(--bp-line-faint))] py-1.5"
+              >
+                <span className="text-xs text-[hsl(var(--bp-text-muted))]">{c.conflict_name}</span>
+                <span className="font-mono text-xs tabular-nums text-[hsl(var(--bp-text-faint))]">
                   {c.start_year}{c.end_year ? `–${c.end_year}` : ""}
                 </span>
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Sources */}
       {platform.sources.length > 0 && (
-        <div>
-          <p className="label-caps mb-1.5 flex items-center gap-1.5">
-            <BookOpen className="w-3 h-3 opacity-50" /> Sources ({platform.sources.length})
-          </p>
-          <div className="space-y-0.5">
+        <section>
+          <h3 className="text-xs text-[hsl(var(--bp-text-faint))]">Sources · {platform.sources.length}</h3>
+          <div className="mt-1.5 border-t border-[hsl(var(--bp-line-faint))]">
             {platform.sources.slice(0, 5).map((s, i) => (
-              <div key={i} className="text-[10px] text-[hsl(var(--bp-text-faint))]">
-                {s.source_name || s.source_type || "Source"}
-                {s.url && (
-                  <a href={s.url} target="_blank" rel="noopener noreferrer"
-                    className="ml-1 inline-flex items-center gap-0.5 text-[hsl(var(--bp-accent-text))] hover:underline">
-                    <ExternalLink className="w-2.5 h-2.5" />
+              <div
+                key={i}
+                className="flex items-baseline justify-between gap-3 border-b border-[hsl(var(--bp-line-faint))] py-1.5"
+              >
+                <span className="min-w-0 truncate text-xs text-[hsl(var(--bp-text-muted))]">
+                  {s.source_name || "Source"}
+                  {s.reliability_rating && (
+                    <span className="ml-1.5 text-[11px] text-[hsl(var(--bp-text-faint))]">{s.reliability_rating}</span>
+                  )}
+                </span>
+                {s.source_url && (
+                  <a
+                    href={s.source_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex flex-shrink-0 items-center gap-1 text-xs text-[hsl(var(--bp-accent-text))] hover:underline"
+                  >
+                    Open <ExternalLink className="h-3 w-3" />
                   </a>
                 )}
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
     </div>
   );
 }
 
-// ─── Main Explorer ───
 export default function ExplorerPage() {
   const searchString = useSearch();
   const params = new URLSearchParams(searchString);
   const urlCategory = params.get("category") || "";
+  const urlEra = params.get("era") || "";
+  const urlTag = params.get("tag") || "";
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState(urlCategory);
-
-  // Sync URL category param to state
-  useEffect(() => {
-    setCategory(urlCategory);
-    setPage(0);
-  }, [urlCategory]);
+  const [era, setEra] = useState(urlEra);
+  const [tag, setTag] = useState(urlTag);
   const [roleType, setRoleType] = useState("");
   const [manufacturer, setManufacturer] = useState("");
   const [sortBy, setSortBy] = useState("common_name");
@@ -243,12 +270,21 @@ export default function ExplorerPage() {
   const [mfgOpen, setMfgOpen] = useState(false);
   const mfgRef = useRef<HTMLDivElement>(null);
 
-  // Fetch manufacturers list for dropdown
   const { data: manufacturers } = useQuery<{ manufacturer: string; platform_count: number; categories: string[] }[]>({
     queryKey: ["/api/v1/manufacturers"],
   });
 
-  // Close manufacturer dropdown on outside click
+  const { data: facets } = useQuery<FacetsResponse>({
+    queryKey: ["/api/v1/facets"],
+  });
+
+  useEffect(() => {
+    setCategory(urlCategory);
+    setEra(urlEra);
+    setTag(urlTag);
+    setPage(0);
+  }, [urlCategory, urlEra, urlTag]);
+
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (mfgRef.current && !mfgRef.current.contains(e.target as Node)) setMfgOpen(false);
@@ -261,6 +297,8 @@ export default function ExplorerPage() {
     const p = new URLSearchParams();
     if (search) p.set("search", search);
     if (category) p.set("category", category);
+    if (era) p.set("era", era);
+    if (tag) p.set("tag", tag);
     if (roleType) p.set("role_type", roleType);
     if (manufacturer) p.set("manufacturer", manufacturer);
     p.set("sort_by", sortBy);
@@ -268,13 +306,12 @@ export default function ExplorerPage() {
     p.set("limit", String(PAGE_SIZE));
     p.set("offset", String(page * PAGE_SIZE));
     return p.toString();
-  }, [search, category, roleType, manufacturer, sortBy, sortOrder, page]);
+  }, [search, category, era, tag, roleType, manufacturer, sortBy, sortOrder, page]);
 
   const { data, isLoading } = useQuery<PlatformListResponse>({
     queryKey: [`/api/v1/platforms?${queryParams}`],
   });
 
-  // Fetch selected platform detail
   const { data: selectedPlatform } = useQuery<PlatformDetail>({
     queryKey: ["/api/v1/platforms", selectedId],
     enabled: !!selectedId,
@@ -292,119 +329,140 @@ export default function ExplorerPage() {
   };
 
   const SortIcon = ({ field }: { field: string }) => {
-    if (sortBy !== field) return <ArrowUpDown className="w-2.5 h-2.5 opacity-30" />;
+    if (sortBy !== field) return <ArrowUpDown className="h-3 w-3 opacity-30" />;
     return sortOrder === "asc"
-      ? <ChevronUp className="w-2.5 h-2.5 text-[hsl(var(--bp-accent))]" />
-      : <ChevronDown className="w-2.5 h-2.5 text-[hsl(var(--bp-accent))]" />;
+      ? <ChevronUp className="h-3 w-3 text-[hsl(var(--bp-accent))]" />
+      : <ChevronDown className="h-3 w-3 text-[hsl(var(--bp-accent))]" />;
   };
 
-  const rightPanel = selectedPlatform ? <DetailPanel platform={selectedPlatform} /> : null;
+  const rightPanel = selectedPlatform
+    ? <DetailPanel platform={selectedPlatform} onClose={() => setSelectedId(null)} />
+    : null;
 
   return (
     <AppShell rightPanel={rightPanel}>
-      <div className="flex flex-col h-full overflow-hidden">
-        {/* Search bar */}
-        <div className="px-3 py-2.5 border-b border-[hsl(var(--bp-line-faint))] flex items-center gap-3">
-          <div className="relative flex-1 max-w-lg">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[hsl(var(--bp-text-faint))]" />
-            <Input
+      <div className="flex h-full flex-col overflow-hidden">
+        <div className="flex items-center gap-3 border-b border-[hsl(var(--bp-line-faint))] px-4 py-3">
+          <div className="relative min-w-0 max-w-lg flex-1">
+            <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[hsl(var(--bp-text-faint))]" />
+            <input
               data-testid="input-search"
               type="search"
-              placeholder="Search platforms... (name, designation, manufacturer)"
+              placeholder="Search platforms"
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(0); }}
-              className="pl-8 h-8 text-[11px] font-mono bg-transparent border-[hsl(var(--bp-line-faint))] text-[hsl(var(--bp-text))] placeholder:text-[hsl(var(--bp-text-faint))] focus-visible:ring-[hsl(var(--bp-accent))] focus-visible:ring-1 focus-visible:border-[hsl(var(--bp-accent)/0.5)]"
+              className="h-9 w-full rounded-sm border border-[hsl(var(--bp-line-faint))] bg-transparent pl-9 pr-8 text-[13px] text-[hsl(var(--bp-text))] placeholder:text-[hsl(var(--bp-text-faint))] focus:border-[hsl(var(--bp-accent)/0.6)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--bp-accent))]"
             />
+            {search && (
+              <button
+                onClick={() => { setSearch(""); setPage(0); }}
+                aria-label="Clear search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[hsl(var(--bp-text-faint))] hover:text-[hsl(var(--bp-text))]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
 
-          {search && (
-            <button onClick={() => { setSearch(""); setPage(0); }}
-              className="text-[hsl(var(--bp-text-faint))] hover:text-[hsl(var(--bp-text))] transition-colors">
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
-
-          <div className="flex-1" />
-
-          <span className="text-[10px] font-mono text-[hsl(var(--bp-text-faint))] tabular-nums tracking-wide">
-            {data ? `${data.total} RECORDS` : "LOADING..."}
+          <span className="ml-auto flex-shrink-0 font-mono text-xs tabular-nums text-[hsl(var(--bp-text-faint))]">
+            {data ? `${data.total} records` : "Loading"}
           </span>
         </div>
 
-        {/* Filter bar: Role type pills + Contractor dropdown */}
-        <div className="px-3 py-1.5 border-b border-[hsl(var(--bp-line-faint)/0.5)] flex items-center gap-2 flex-wrap">
-          {/* Role type pills */}
-          <span className="label-caps mr-1">Role</span>
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-[hsl(var(--bp-line-faint))] px-4 py-2.5">
+          <span className="mr-1 text-xs text-[hsl(var(--bp-text-faint))]">Era</span>
+          {(facets?.eras ?? []).map((e) => (
+            <button
+              key={e.era_id}
+              onClick={() => { setEra(era === e.era_id ? "" : e.era_id); setPage(0); }}
+              data-testid={`filter-era-${e.era_id}`}
+              className={`tag-chip ${era === e.era_id ? "active" : ""}`}
+            >
+              {e.era_name.replace(/\s*\(.*\)$/, "")}
+              <span className="ml-0.5 font-mono tabular-nums opacity-60">{e.platform_count}</span>
+            </button>
+          ))}
+
+          {tag && (
+            <button
+              onClick={() => { setTag(""); setPage(0); }}
+              className="tag-chip active"
+              data-testid="filter-tag-clear"
+            >
+              #{tag} <X className="ml-0.5 inline h-3 w-3" />
+            </button>
+          )}
+
+          <span className="mx-1 h-4 w-px bg-[hsl(var(--bp-line-faint))]" />
+
+          <span className="mr-1 text-xs text-[hsl(var(--bp-text-faint))]">Role</span>
           {ROLE_TYPES.map((r) => (
             <button
               key={r.id}
               onClick={() => { setRoleType(roleType === r.id ? "" : r.id); setPage(0); }}
               data-testid={`filter-role-${r.id}`}
-              className={`tag-chip ${
-                roleType === r.id ? "active" : ""
-              }`}
+              className={`tag-chip ${roleType === r.id ? "active" : ""}`}
               style={roleType === r.id ? { borderColor: `hsl(${r.color})`, color: `hsl(${r.color})` } : {}}
             >
               {r.label}
             </button>
           ))}
 
-          <div className="w-px h-4 bg-[hsl(var(--bp-line-faint))] mx-1" />
+          <span className="mx-1 h-4 w-px bg-[hsl(var(--bp-line-faint))]" />
 
-          {/* Contractor dropdown */}
           <div className="relative" ref={mfgRef}>
             <button
               onClick={() => setMfgOpen(!mfgOpen)}
               data-testid="filter-manufacturer"
-              className={`tag-chip flex items-center gap-1 ${manufacturer ? "active" : ""}`}
+              className={`tag-chip flex items-center gap-1.5 ${manufacturer ? "active" : ""}`}
             >
-              <Factory className="w-2.5 h-2.5 opacity-50" />
-              {manufacturer || "CONTRACTOR"}
-              <ChevronDown className="w-2.5 h-2.5 opacity-40" />
+              <Factory className="h-3 w-3 opacity-60" />
+              {manufacturer || "Contractor"}
+              <ChevronDown className="h-3 w-3 opacity-50" />
             </button>
             {mfgOpen && manufacturers && (
-              <div className="absolute z-30 top-full mt-1 left-0 w-72 max-h-64 overflow-y-auto rounded glass-heavy">
+              <div className="glass-heavy absolute left-0 top-full z-30 mt-1 max-h-64 w-72 overflow-y-auto">
                 {manufacturer && (
                   <button
                     onClick={() => { setManufacturer(""); setMfgOpen(false); setPage(0); }}
-                    className="flex items-center gap-2 w-full px-3 py-1.5 text-[10px] hover:bg-[var(--glass-bg-hover)] transition-colors text-left text-[hsl(var(--bp-accent-text))]"
+                    className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-[hsl(var(--bp-accent-text))] hover:bg-[var(--glass-bg-hover)]"
                   >
-                    <X className="w-2.5 h-2.5" /> CLEAR FILTER
+                    <X className="h-3 w-3" /> All manufacturers
                   </button>
                 )}
                 {manufacturers.map((m) => (
                   <button
                     key={m.manufacturer}
                     onClick={() => { setManufacturer(m.manufacturer); setMfgOpen(false); setPage(0); }}
-                    className={`flex items-center gap-2 w-full px-3 py-1.5 text-[10px] hover:bg-[var(--glass-bg-hover)] transition-colors text-left ${
-                      manufacturer === m.manufacturer ? "text-[hsl(var(--bp-accent-text))]" : "text-[hsl(var(--bp-text-muted))]"
+                    className={`flex w-full items-center gap-2 px-3 py-2 text-left text-xs hover:bg-[var(--glass-bg-hover)] ${
+                      manufacturer === m.manufacturer
+                        ? "text-[hsl(var(--bp-accent-text))]"
+                        : "text-[hsl(var(--bp-text-muted))]"
                     }`}
                   >
-                    <span className="flex-1 truncate font-mono">{m.manufacturer}</span>
-                    <span className="text-[9px] tabular-nums opacity-50">{m.platform_count}</span>
+                    <span className="flex-1 truncate">{m.manufacturer}</span>
+                    <span className="font-mono tabular-nums text-[hsl(var(--bp-text-faint))]">{m.platform_count}</span>
                   </button>
                 ))}
               </div>
             )}
           </div>
 
-          {/* Active filter clear */}
-          {(roleType || manufacturer) && (
+          {(roleType || manufacturer || era || tag || category) && (
             <button
-              onClick={() => { setRoleType(""); setManufacturer(""); setPage(0); }}
-              className="text-[9px] text-[hsl(var(--bp-accent-text))] hover:underline tracking-wide ml-1"
+              onClick={() => { setRoleType(""); setManufacturer(""); setEra(""); setTag(""); setCategory(""); setPage(0); }}
+              className="ml-1 text-xs text-[hsl(var(--bp-accent-text))] hover:underline"
             >
-              CLEAR ALL
+              Clear all
             </button>
           )}
         </div>
 
-        {/* Table */}
         <div className="flex-1 overflow-auto overscroll-contain">
           <table className="intel-table" data-testid="platform-table">
             <thead>
               <tr>
-                <th style={{ width: 36 }}></th>
+                <th style={{ width: 36 }} />
                 <th onClick={() => toggleSort("common_name")} style={{ minWidth: 180 }}>
                   <span className="flex items-center gap-1">System <SortIcon field="common_name" /></span>
                 </th>
@@ -422,7 +480,7 @@ export default function ExplorerPage() {
                   <span className="flex items-center gap-1">Origin <SortIcon field="country_of_origin" /></span>
                 </th>
                 <th onClick={() => toggleSort("entered_service_year")} style={{ textAlign: "right" }}>
-                  <span className="flex items-center gap-1 justify-end">IOC <SortIcon field="entered_service_year" /></span>
+                  <span className="flex items-center justify-end gap-1">Entered <SortIcon field="entered_service_year" /></span>
                 </th>
                 <th style={{ textAlign: "right" }}>Built</th>
                 <th>Status</th>
@@ -433,7 +491,10 @@ export default function ExplorerPage() {
                 Array.from({ length: 20 }).map((_, i) => (
                   <tr key={i}>
                     <td colSpan={10}>
-                      <div className="h-4 rounded animate-pulse" style={{ background: 'var(--glass-bg)', width: `${60 + Math.random() * 30}%` }} />
+                      <div
+                        className="h-4 animate-pulse rounded bg-[hsl(var(--bp-surface))]"
+                        style={{ width: `${60 + (i % 4) * 8}%` }}
+                      />
                     </td>
                   </tr>
                 ))
@@ -446,30 +507,42 @@ export default function ExplorerPage() {
                     <tr
                       key={p.platform_id}
                       className={isSelected ? "selected" : ""}
+                      tabIndex={0}
                       onClick={() => setSelectedId(isSelected ? null : p.platform_id)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setSelectedId(isSelected ? null : p.platform_id);
+                        }
+                      }}
                       data-testid={`row-${p.platform_id}`}
                     >
                       <td className="text-center">
-                        <CatIcon className="w-3 h-3 inline-block opacity-40" />
+                        <CatIcon className="inline-block h-3.5 w-3.5 opacity-50" />
                       </td>
-                      <td className="font-medium text-[hsl(var(--bp-text))]">{p.common_name}</td>
-                      <td className="text-[hsl(var(--bp-text-muted))]">{p.official_designation || "—"}</td>
-                      <td>
-                        <span className="tag-chip">{p.category_id}</span>
+                      <td className="font-medium text-[hsl(var(--bp-text))]" title={p.common_name}>{p.common_name}</td>
+                      <td className="text-[hsl(var(--bp-text-muted))]" title={p.official_designation || undefined}>
+                        {p.official_designation || "—"}
                       </td>
-                      <td className="text-[10px] text-[hsl(var(--bp-text-faint))] uppercase tracking-wider">
-                        {(p as any).role_type || "—"}
+                      <td className="capitalize text-[hsl(var(--bp-text-muted))]">{p.category_id}</td>
+                      <td className="text-[hsl(var(--bp-text-muted))]">
+                        {p.role_type ? p.role_type.replace(/_/g, " ") : "—"}
                       </td>
-                      <td className="text-[hsl(var(--bp-text-muted))]">{p.manufacturer}</td>
-                      <td className="text-[hsl(var(--bp-text-muted))]">{countryFlag(p.country_of_origin)} {p.country_of_origin}</td>
+                      <td className="text-[hsl(var(--bp-text-muted))]" title={p.manufacturer}>{p.manufacturer}</td>
+                      <td className="text-[hsl(var(--bp-text-muted))]">
+                        {countryFlag(p.country_of_origin)} {countryLabel(p.country_of_origin)}
+                      </td>
                       <td className="text-right tabular-nums">{p.entered_service_year || "—"}</td>
                       <td className="text-right tabular-nums text-[hsl(var(--bp-text-muted))]">
                         {p.units_built ? p.units_built.toLocaleString() : "—"}
                       </td>
                       <td>
                         {p.status_id && (
-                          <span className={`tag-chip ${p.status_id === "active" ? "active" : ""}`}>
-                            {p.status_id.replace(/_/g, " ")}
+                          <span
+                            className="text-xs"
+                            style={{ color: statusConfig[p.status_id]?.color }}
+                          >
+                            {statusConfig[p.status_id]?.label ?? p.status_id.replace(/_/g, " ")}
                           </span>
                         )}
                       </td>
@@ -481,27 +554,26 @@ export default function ExplorerPage() {
           </table>
         </div>
 
-        {/* Pagination */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between px-3 py-1.5 border-t border-[hsl(var(--bp-line-faint))]">
+          <div className="flex items-center justify-between border-t border-[hsl(var(--bp-line-faint))] px-4 py-2.5">
             <button
               disabled={page === 0}
               onClick={() => setPage(p => p - 1)}
-              className="text-[10px] font-mono text-[hsl(var(--bp-text-muted))] hover:text-[hsl(var(--bp-text))] disabled:opacity-30 disabled:cursor-not-allowed tracking-wide"
+              className="text-xs text-[hsl(var(--bp-text-muted))] hover:text-[hsl(var(--bp-text))] disabled:cursor-not-allowed disabled:opacity-30"
               data-testid="button-prev"
             >
-              ← PREV
+              ← Previous
             </button>
-            <span className="text-[10px] font-mono text-[hsl(var(--bp-text-faint))] tabular-nums">
-              PAGE {page + 1} / {totalPages}
+            <span className="font-mono text-xs tabular-nums text-[hsl(var(--bp-text-faint))]">
+              Page {page + 1} of {totalPages}
             </span>
             <button
               disabled={page >= totalPages - 1}
               onClick={() => setPage(p => p + 1)}
-              className="text-[10px] font-mono text-[hsl(var(--bp-text-muted))] hover:text-[hsl(var(--bp-text))] disabled:opacity-30 disabled:cursor-not-allowed tracking-wide"
+              className="text-xs text-[hsl(var(--bp-text-muted))] hover:text-[hsl(var(--bp-text))] disabled:cursor-not-allowed disabled:opacity-30"
               data-testid="button-next"
             >
-              NEXT →
+              Next →
             </button>
           </div>
         )}

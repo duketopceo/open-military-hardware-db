@@ -5,12 +5,15 @@
 [![SQLite](https://img.shields.io/badge/database-SQLite-green.svg)](https://sqlite.org/)
 [![FastAPI](https://img.shields.io/badge/api-FastAPI-009688.svg)](https://fastapi.tiangolo.com/)
 [![React](https://img.shields.io/badge/frontend-React_19-61DAFB.svg)](https://react.dev/)
-[![Platforms](https://img.shields.io/badge/platforms-183-orange.svg)](#dataset-coverage)
-[![Version](https://img.shields.io/badge/version-3.0-brightgreen.svg)](docs/VERSION_HISTORY.md)
+[![Platforms](https://img.shields.io/badge/platforms-292-orange.svg)](#dataset-coverage)
+[![Citations](https://img.shields.io/badge/citations-906-blue.svg)](#dataset-coverage)
+[![Version](https://img.shields.io/badge/version-4.0-brightgreen.svg)](CHANGELOG.md)
 
-A comprehensive, open-source relational database of military hardware systems — air, land, sea, munitions, and software platforms. Ships with a FastAPI REST API, a React intelligence console frontend, and structured data in JSON/CSV/SQLite formats.
+An open-source relational archive of military hardware — 292 cited platforms spanning air, land, sea, and munition domains from 1903 to the present, organized across seven historical eras. Ships with a FastAPI REST API, a React showcase frontend, and structured data in JSON/CSV/SQLite formats.
 
-Built for researchers, journalists, analysts, and defense enthusiasts. All data sourced from publicly available, open-source information with full citation tracking.
+Built for game developers, historians, curious readers, and researchers. Every platform carries at least two public sources.
+
+**Documented scope:** 292 curated platforms entering service between 1903 and the present, spanning air, land, sea, and munition domains across seven historical eras. This is a curated representative dataset, not a complete census of all military hardware. See [docs/COVERAGE.md](docs/COVERAGE.md).
 
 **[Live → omhdb.luke-the-duke.com](https://omhdb.luke-the-duke.com)**
 
@@ -18,27 +21,31 @@ Built for researchers, journalists, analysts, and defense enthusiasts. All data 
 
 ## What's In the Box
 
-- **183 platforms** across 5 domains (air, land, sea, munitions, software)
-- **675 source citations** — every data point traceable to public sources
-- **SIPRI database** — 8,173 expenditure records (175 countries, 1949–2024), 271 arms companies, 2,219 revenue records, 3,006 US arms transfers — fully integrated with 4 dedicated API endpoints and analytics charts
-- **REST API** with filtering, pagination, sorting, comparison, manufacturer, and SIPRI endpoints
-- **Intelligence console UI** — dark blueprint aesthetic, 3-pane layout, role/contractor filters
+- **292 platforms** across 4 hardware domains (air 87, land 97, sea 54, munition 54) from 1903 to 2031 (projected)
+- **906 source citations** — every platform has at least 2 public https sources; 157 have 3 or more
+- **Seven-era taxonomy** — Pioneer, First World War, Interwar, Second World War, Cold War, Post-Cold War, Modern
+- **Role + status** — offensive, dual, support, defensive, intelligence; seven status values including projected entries
+- **SIPRI database** — 8,173 expenditure records (166 countries, 1949–2024), 271 arms companies, 2,219 revenue records, 3,006 US arms transfers — 4 dedicated API endpoints and analytics charts
+- **REST API** with era, tag, role, country, status, conflict, and source filters; timeline, coverage, facets, lenses, compare, manufacturer, and SIPRI endpoints
+- **Showcase UI** — dark blueprint + liquid glass. Pages: Overview, Explorer, Timeline, Coverage, Platform record, Analytics, Compare
+- **Headless API contract** — `/api/v1/coverage` returns the computed scope contract, era × domain matrix, citation integrity, and data quality
 - **Structured exports** — JSON, CSV, SQLite, SQL dump
-- **Data collection framework** — pluggable collectors with rate limiting, caching, and validation
-- **Role classification** — offensive/defensive/dual/support/intelligence for every platform
-- **Contractor filtering** — filter by manufacturer (Boeing, Lockheed Martin, Anduril, Palantir, etc.)
+- **Data pipeline** — `scripts/migrate_v4_dataset.py` merges legacy data with `data/curated/v4_historical_additions.py`; `scripts/exporters/export_all.py` rebuilds every export and reloads SIPRI
 - **`backend/` (V2 service)** — FastAPI with SQLAlchemy, optional GraphQL, Postgres + Redis via Docker, JWT for admin writes — see **[backend/README.md](backend/README.md)**
 
 ---
 
 ## Screenshots
 
-The frontend is a dark-mode intelligence console with a blueprint + liquid glass aesthetic:
+The frontend is a dark blueprint showcase with liquid-glass panels and monospace data readouts:
 
-- **Platform Explorer** — dense sortable table with domain, role, and contractor filters
-- **Analytics Dashboard** — KPI cards, domain distribution, role classification, era breakdown
-- **Compare Tool** — side-by-side spec comparison for up to 10 platforms
-- **Detail Panel** — specifications, economics, armaments, operators, combat history, sources
+- **Overview (`/`)** — scope statement, headline stats, domain cards, era strip, four audience lenses with featured records and sample queries
+- **Explorer (`/explorer`)** — dense sortable table with era pills, tag filter, and a detail panel that links to the full record
+- **Timeline (`/timeline`)** — 287 dated service events from 1903 to 2031, with era, domain, and decade filters
+- **Coverage (`/coverage`)** — computed scope contract, domain × era matrix, citation integrity, data quality, geographic spread
+- **Platform record (`/platform/:id`)** — standalone blueprint page with service window, specifications, economics, armaments, operators, combat history, sources
+- **Analytics (`/stats`)** — KPI cards, domain distribution, role classification, era and reference-decade charts, SIPRI charts
+- **Compare (`/compare`)** — side-by-side spec comparison for up to 10 platforms
 
 ---
 
@@ -76,7 +83,7 @@ For the **Docker / Postgres `backend/`** service, see **[backend/README.md](back
 
 ---
 
-## REST API (v3.0)
+## REST API (v4.0)
 
 Interactive docs at `http://localhost:8000/docs` (Swagger UI).
 
@@ -84,10 +91,15 @@ Interactive docs at `http://localhost:8000/docs` (Swagger UI).
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| `GET` | `/api/v1/platforms` | List & filter platforms (pagination, sorting, multi-field filters) |
+| `GET` | `/api/v1/platforms` | List & filter platforms (era, tag, role, country, status, conflict, source filters; pagination, sorting) |
 | `GET` | `/api/v1/platforms/{id}` | Full platform detail with specs, economics, armaments, operators, conflicts, sources |
-| `GET` | `/api/v1/stats` | Database statistics with category, status, and role type breakdowns |
-| `GET` | `/api/v1/categories` | All categories with subcategories |
+| `GET` | `/api/v1/coverage` | Computed coverage contract: totals, era × domain matrix, geography, citation integrity, data quality, scope statement |
+| `GET` | `/api/v1/timeline` | Date-sorted service events from 1903 to present/projected (filters: `era`, `category`, `role_type`) |
+| `GET` | `/api/v1/lenses` | Four audience lenses (game developer, historian, curious reader, researcher) with featured records |
+| `GET` | `/api/v1/facets` | Filter facets with counts: categories, subcategories, countries, statuses, conflicts, eras, role types, tags |
+| `GET` | `/api/v1/eras` | Seven-era taxonomy with platform counts |
+| `GET` | `/api/v1/stats` | Database statistics with category, status, role type, era, decade, tag, and source breakdowns |
+| `GET` | `/api/v1/categories` | All categories with subcategories and counts |
 | `GET` | `/api/v1/conflicts` | All tracked conflicts with platform counts |
 | `GET` | `/api/v1/compare?ids=a,b,c` | Side-by-side comparison (max 10) |
 | `GET` | `/api/v1/manufacturers` | All manufacturers with platform counts and categories |
@@ -101,38 +113,41 @@ Interactive docs at `http://localhost:8000/docs` (Swagger UI).
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `category` | string | Filter by domain: `air`, `land`, `sea`, `munition`, `software` |
-| `subcategory` | string | Filter by subcategory: `fighter`, `tank`, `destroyer`, `c2-platform`, etc. |
+| `category` | string | Filter by domain: `air`, `land`, `sea`, `munition` |
+| `subcategory` | string | Filter by subcategory: `fighter`, `tank`, `destroyer`, `sam`, etc. |
 | `role_type` | string | Filter by role: `offensive`, `defensive`, `dual`, `support`, `intelligence` |
-| `country` | string | Filter by ISO country code: `US`, `RU`, `CN`, etc. |
-| `status` | string | Filter by status: `active`, `retired`, `in-production` |
+| `era` | string | Filter by era: `pioneer`, `wwi`, `interwar`, `wwii`, `cold-war`, `post-cold-war`, `modern` |
+| `tag` | string | Filter by tag, e.g. `stealth`, `cold-war`, `mbt` |
+| `has_sources` | bool | Only platforms with (or without) at least one citation |
+| `country` | string | Filter by ISO country code: `US`, `SU`, `GB`, `DE`, `RU`, `JP`, etc. |
+| `status` | string | Filter by status: `active_service`, `retired`, `in_production`, `limited_service`, `in_development`, `cancelled`, `prototype` |
 | `manufacturer` | string | Partial match on manufacturer name |
 | `min_cost` / `max_cost` | float | Unit cost range (USD) |
 | `min_year` / `max_year` | int | Service entry year range |
 | `search` | string | Full-text search across name, designation, description |
 | `conflict` | string | Filter to platforms used in a specific conflict |
-| `sort_by` | string | Sort field (default: `common_name`) |
+| `sort_by` | string | `common_name` (default), `entered_service_year`, `retired_year`, `expected_service_year`, `units_built`, `category_id`, `country_of_origin`, `manufacturer`, `role_type`, `era_id`, `status_id` |
 | `sort_order` | string | `asc` or `desc` |
-| `limit` | int | Results per page, 1–200 (default: 50) |
+| `limit` | int | Results per page, 1–500 (default: 50) |
 | `offset` | int | Pagination offset |
 
 ### Example API Calls
 
 ```bash
-# All US fighter jets
-curl "http://localhost:8000/api/v1/platforms?country=US&subcategory=fighter"
+# Pre-1946 platforms
+curl "http://localhost:8000/api/v1/platforms?era=wwii"
 
-# Defensive systems only
-curl "http://localhost:8000/api/v1/platforms?role_type=defensive"
+# Cold War stealth aircraft
+curl "http://localhost:8000/api/v1/platforms?era=cold-war&category=air&tag=stealth"
 
-# Anduril platforms
-curl "http://localhost:8000/api/v1/platforms?manufacturer=Anduril"
+# Published scope contract and era × domain matrix
+curl "http://localhost:8000/api/v1/coverage"
 
-# Software platforms
-curl "http://localhost:8000/api/v1/platforms?category=software"
+# Timeline of Second World War entries
+curl "http://localhost:8000/api/v1/timeline?era=wwii"
 
-# Compare F-35 and F-22
-curl "http://localhost:8000/api/v1/compare?ids=f-35a-lightning-ii,f-22-raptor"
+# Compare M1A1 and M1A2 Abrams
+curl "http://localhost:8000/api/v1/compare?ids=m1a1-abrams-main-battle-tank,m1a2-system-enhancement-package-main-battle-tank"
 
 # All manufacturers with counts
 curl "http://localhost:8000/api/v1/manufacturers"
@@ -142,44 +157,74 @@ curl "http://localhost:8000/api/v1/manufacturers"
 
 ## Dataset Coverage
 
-**V3.0 — 183 Platforms + SIPRI Database**
+**V4.0 — 292 Platforms + SIPRI Database**
 
-| Domain | Count | Examples |
-|--------|-------|---------|
-| Air | 53 | F-35A, F-22, F-15EX, B-21 Raider, V-22 Osprey, MQ-9 Reaper, AH-64 Apache, Fury, Ghost-X |
-| Land | 68 | M1A2 SEPv3 Abrams, M2A4 Bradley, Stryker, HIMARS, Patriot PAC-3, Sentry Tower |
-| Sea | 25 | Gerald R. Ford-class, Virginia-class, Zumwalt, Dive-LD, Ghost Shark |
-| Munitions | 29 | AIM-120D AMRAAM, AIM-9X, AGM-158 JASSM, Tomahawk, Javelin, Altius-600, Roadrunner |
-| Software | 8 | Palantir Gotham, Palantir Foundry, Palantir AIP, Lattice OS, Lattice Mission Autonomy |
+Scope: 292 curated platforms entering service between 1903 and the present, spanning air, land, sea, and munition domains across seven historical eras. This is a curated representative dataset, not a complete census of all military hardware. Full scope contract and limits: **[docs/COVERAGE.md](docs/COVERAGE.md)**.
+
+| Domain | Count | Eras present |
+|--------|-------|--------------|
+| Air | 87 | 7 of 7 |
+| Land | 97 | 7 of 7 |
+| Sea | 54 | 7 of 7 |
+| Munition | 54 | 5 of 7 (no pre-1919 entries) |
+
+**Platforms by era:**
+
+| Era | Years | Platforms |
+|-----|-------|-----------|
+| Pioneer Era | 1900–1913 | 10 |
+| First World War | 1914–1918 | 9 |
+| Interwar Period | 1919–1938 | 13 |
+| Second World War | 1939–1945 | 29 |
+| Cold War | 1946–1991 | 93 |
+| Post-Cold War | 1992–2010 | 73 |
+| Modern Era | 2011–present | 65 |
+
+Platforms dated 1945 or earlier: 61. Origin countries: 18 (United States 158, non-US 134 — 45.9%).
 
 **Role classification:**
 
 | Role | Count | Description |
 |------|-------|-------------|
-| Offensive | 122 | Primary strike/attack platforms |
-| Dual | 21 | Multi-role offensive + defensive capability |
-| Support | 19 | Logistics, transport, C2, ISR support |
-| Defensive | 15 | Air defense, counter-UAS, missile defense |
-| Intelligence | 6 | ISR, surveillance, reconnaissance |
+| Offensive | 165 | Primary strike/attack platforms |
+| Dual | 62 | Multi-role offensive + defensive capability |
+| Support | 30 | Logistics, transport, C2, ISR support |
+| Defensive | 26 | Air defense, counter-UAS, missile defense |
+| Intelligence | 9 | ISR, surveillance, reconnaissance |
+
+**Status distribution:** active service 149, retired 76, in production 39, limited service 16, in development 7, cancelled 3, prototype 2.
+
+**Sources:**
+
+| Metric | Value |
+|--------|-------|
+| Citations | 906 |
+| Distinct URLs | 886 |
+| Platforms with citations | 292 / 292 |
+| Minimum per platform | 2 |
+| Average per platform | 3.10 |
+| Platforms with 3+ citations | 157 |
+| Distinct source hosts | 105 |
+| Reliability mix | secondary 779, tertiary 127 |
 
 **SIPRI integrated data:**
 
 | Dataset | Records | Coverage |
 |---------|---------|----------|
-| Military Expenditure | 8,173 | 175 countries, 1949–2024 |
+| Military Expenditure | 8,173 | 166 countries, 1949–2024 |
 | Arms Companies | 271 | SIPRI Top 100, 2002–2024 |
 | Company Revenue | 2,219 | Annual arms revenue records |
-| US Arms Transfers | 3,006 | 130 recipients, 2000–2025 |
+| US Arms Transfers | 3,006 | 2000–2025 |
 
-**Key manufacturers:** Boeing (20), Lockheed Martin (18), Anduril Industries (12), Raytheon/RTX (10), BAE Systems (8), General Dynamics (8+), Northrop Grumman (6), Palantir Technologies (6).
+**Record completeness:**
 
-**Data completeness per platform:**
-- Specifications: 94%
-- Economics (unit cost, program cost): 86%
-- Source citations: 100%
-- Media references: 90%
-- Operator data: 100%
-- Combat history: 76%
+- Specifications: 292 platforms
+- Economics: 280 platforms (148 with unit cost)
+- Armaments: 448 entries
+- Operators: 631 entries
+- Combat history: 401 conflict links
+- Media references: 165
+- Tags: 292 platforms (215 distinct tags, 3.97 average)
 
 ---
 
@@ -190,7 +235,7 @@ Each platform entry includes:
 | Field Group | Key Fields |
 |-------------|-----------|
 | **Identity** | platform_id, common_name, official_designation, NATO reporting name |
-| **Classification** | category (air/land/sea/munition/software), subcategory, role_type (offensive/defensive/dual/support/intelligence) |
+| **Classification** | category (air/land/sea/munition), subcategory, role_type (offensive/defensive/dual/support/intelligence), era_id, tags |
 | **Origin** | manufacturer, country_of_origin (ISO 3166-1), development/service/production years |
 | **Specifications** | length, width, height, weight, speed, range, ceiling, crew, powerplant, radar, armor |
 | **Economics** | unit_cost_usd, unit_cost_adjusted_2024, program_cost, maintenance_cost_per_hour |
@@ -227,8 +272,8 @@ Each platform entry includes:
 ```
 open-military-hardware-db/
 ├── api/
-│   ├── main.py                    # FastAPI app (v2.4) with REST endpoints
-│   ├── database.py                # SQLite query layer with role/manufacturer support
+│   ├── main.py                    # FastAPI app (v4.0) with REST endpoints
+│   ├── database.py                # SQLite query layer (era, role, tag, coverage, timeline, facets)
 │   └── models.py                  # Pydantic response models
 ├── frontend/
 │   ├── client/
@@ -237,14 +282,19 @@ open-military-hardware-db/
 │   │       │   ├── AppShell.tsx       # 3-pane intelligence console layout
 │   │       │   └── MilitaryIcons.tsx  # Custom SVG military icon system
 │   │       ├── pages/
+│   │       │   ├── overview.tsx       # Showcase home with audience lenses
 │   │       │   ├── explorer.tsx       # Platform explorer with filters + detail pane
-│   │       │   ├── stats.tsx          # Analytics dashboard (6 charts)
+│   │       │   ├── timeline.tsx       # Service timeline (1903–present)
+│   │       │   ├── coverage.tsx       # Computed scope contract
+│   │       │   ├── platform-detail.tsx # Standalone platform record
+│   │       │   ├── stats.tsx          # Analytics dashboard
 │   │       │   └── compare.tsx        # Side-by-side comparison tool
 │   │       └── lib/api.ts             # API client + category/status configs
 │   └── server/index.ts            # Express proxy server
 ├── data/
 │   ├── csv/platforms.csv          # Flat CSV export
-│   ├── json/platforms.json        # Full nested JSON dataset
+│   ├── json/platforms.json        # Full nested JSON dataset (292 platforms)
+│   ├── curated/                   # v4 curated additions + Wikidata cache
 │   ├── sql/military_hardware.db   # SQLite (generated by export; use .gitkeep in repo)
 │   ├── migrations/                # Version migration scripts
 │   └── sipri/                     # SIPRI external data (expenditure, companies, transfers)
@@ -304,16 +354,17 @@ FROM platforms p
 WHERE p.role_type = 'defensive'
 ORDER BY p.entered_service_year DESC;
 
--- Software platforms by manufacturer
-SELECT p.common_name, p.manufacturer, p.role_type
+-- Platforms by era
+SELECT p.common_name, p.category_id, p.entered_service_year, e.era_name
 FROM platforms p
-WHERE p.category_id = 'software'
-ORDER BY p.manufacturer;
+JOIN eras e ON e.era_id = p.era_id
+WHERE p.era_id = 'wwii'
+ORDER BY p.entered_service_year;
 
--- Platforms by Anduril Industries
+-- Platforms by origin country
 SELECT p.common_name, p.category_id, p.role_type, p.entered_service_year
 FROM platforms p
-WHERE p.manufacturer = 'Anduril Industries'
+WHERE p.country_of_origin = 'SU'
 ORDER BY p.entered_service_year;
 ```
 
@@ -331,7 +382,7 @@ All data is collected from publicly available, open-source information:
 - [Military Factory](https://www.militaryfactory.com/) — Specifications
 - Official defense ministry publications and press releases
 - Congressional Research Service (CRS) reports
-- Company investor presentations and product pages (Anduril, Palantir, etc.)
+- Company investor presentations and product pages
 
 ---
 
@@ -339,10 +390,14 @@ All data is collected from publicly available, open-source information:
 
 | Document | Description |
 |----------|-------------|
-| **[VERSION_HISTORY.md](docs/VERSION_HISTORY.md)** | Complete version-by-version record (V0.0 → V2.5) with future roadmap |
+| **[COVERAGE.md](docs/COVERAGE.md)** | v4.0 scope contract, era × domain matrix, source integrity, known limits |
+| **[V4_IMPLEMENTATION.md](docs/V4_IMPLEMENTATION.md)** | What shipped in v4.0: schema, curated pipeline, API, frontend, verification |
+| **[CHANGELOG.md](CHANGELOG.md)** | Release notes, current release first |
+| **[VERSION_HISTORY.md](docs/VERSION_HISTORY.md)** | Early version-by-version record (V0.0 → V2.5) |
 | **[ARCHITECTURE.md](docs/ARCHITECTURE.md)** | System architecture and technical design |
 | **[TECH_STACK.md](docs/TECH_STACK.md)** | Technology catalog |
-| **[ROADMAP.md](ROADMAP.md)** | Version roadmap (V3.0 → V5.0) |
+| **[ROADMAP.md](ROADMAP.md)** | Version roadmap (current release and next) |
+| **[V4 plan](docs/plans/2026-12-29-v4-historical-rewrite.md)** | Implementation plan for the v4.0 historical rewrite |
 | **[V2 Research Outline](docs/V2_US_RESEARCH_OUTLINE.md)** | Methodology for V2 US systems research |
 | **[UI_UX.md](docs/UI_UX.md)** | UI/UX framework spec (full implementation in V4.0) |
 | **[CONTRIBUTING.md](CONTRIBUTING.md)** | Contribution workflow, validation, Docker, PR expectations |
@@ -379,9 +434,8 @@ To add a new platform:
 | **V2.4** | Software & Roles | Complete — Palantir/Anduril platforms, role classification, contractor filters, military fonts/icons |
 | **V2.5** | SIPRI Integration + Enterprise Hardening | Complete — SIPRI data staged, production deployment, enterprise standards |
 | **V3.0** | SIPRI Database Integration | Complete — 4 SIPRI tables, 4 API endpoints, analytics charts (8,173 expenditure records, 271 companies, 3,006 transfers) |
-| **V3.1** | Global Data | Planned — 500+ platforms, NATO allies + adversaries, PostgreSQL migration |
-| **V3.2** | Intelligence | Planned — Vector embeddings, semantic search, RAG |
-| **V4.0** | Experience | Planned — Advanced data viz, transfer maps, AI chat |
+| **V4.0** | Historical Archive Rewrite | Complete — 292 platforms from 1903, 7 eras, 4 domains, 906 citations, coverage/timeline/facets/lenses APIs, Overview/Explorer/Timeline/Coverage/Platform/Analytics/Compare UI |
+| **V4.1** | Dataset Depth | Planned — expand curated coverage and legacy prose review |
 | **V5.0** | Community | Planned — Auth, contributions, public API keys |
 
 See [VERSION_HISTORY.md](docs/VERSION_HISTORY.md) for full details.

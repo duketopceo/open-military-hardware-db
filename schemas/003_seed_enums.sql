@@ -20,6 +20,9 @@ INSERT OR IGNORE INTO subcategories VALUES ('drone-recon', 'air', 'Reconnaissanc
 INSERT OR IGNORE INTO subcategories VALUES ('awacs', 'air', 'AWACS/AEW', 'Airborne early warning and control');
 INSERT OR IGNORE INTO subcategories VALUES ('tanker', 'air', 'Tanker', 'Aerial refueling aircraft');
 INSERT OR IGNORE INTO subcategories VALUES ('trainer', 'air', 'Trainer', 'Military training aircraft');
+INSERT OR IGNORE INTO subcategories VALUES ('ground-attack', 'air', 'Ground Attack', 'Dedicated attack and strike aircraft');
+INSERT OR IGNORE INTO subcategories VALUES ('recon', 'air', 'Reconnaissance Aircraft', 'Manned strategic and tactical reconnaissance aircraft');
+INSERT OR IGNORE INTO subcategories VALUES ('helicopter-asw', 'air', 'ASW Helicopter', 'Anti-submarine and anti-surface warfare helicopters');
 
 -- Subcategories: Land
 INSERT OR IGNORE INTO subcategories VALUES ('mbt', 'land', 'Main Battle Tank', 'Primary armored fighting vehicles');
@@ -33,6 +36,11 @@ INSERT OR IGNORE INTO subcategories VALUES ('armored-car', 'land', 'Armored Car'
 INSERT OR IGNORE INTO subcategories VALUES ('mrap', 'land', 'MRAP', 'Mine-resistant ambush protected vehicles');
 INSERT OR IGNORE INTO subcategories VALUES ('engineer', 'land', 'Engineer Vehicle', 'Combat engineering and bridging vehicles');
 INSERT OR IGNORE INTO subcategories VALUES ('small-arms', 'land', 'Small Arms', 'Infantry weapons and crew-served weapons');
+INSERT OR IGNORE INTO subcategories VALUES ('tank', 'land', 'Tank (Historical)', 'First World War and interwar tanks before the main battle tank concept');
+INSERT OR IGNORE INTO subcategories VALUES ('light-tank', 'land', 'Light Tank', 'Lightly armoured tracked fighting vehicles');
+INSERT OR IGNORE INTO subcategories VALUES ('spaag', 'land', 'Self-Propelled Anti-Aircraft Gun', 'Gun-based mobile air defence vehicles');
+INSERT OR IGNORE INTO subcategories VALUES ('tactical-vehicle', 'land', 'Tactical Vehicle', 'Light utility and tactical wheeled vehicles');
+INSERT OR IGNORE INTO subcategories VALUES ('anti-armor', 'land', 'Anti-Armor Weapon', 'Unguided shoulder-fired and crew-served anti-tank weapons');
 
 -- Subcategories: Sea
 INSERT OR IGNORE INTO subcategories VALUES ('carrier', 'sea', 'Aircraft Carrier', 'Fleet aircraft carriers and light carriers');
@@ -45,6 +53,9 @@ INSERT OR IGNORE INTO subcategories VALUES ('submarine-ssk', 'sea', 'Conventiona
 INSERT OR IGNORE INTO subcategories VALUES ('amphibious', 'sea', 'Amphibious', 'Landing ships and assault vessels');
 INSERT OR IGNORE INTO subcategories VALUES ('patrol', 'sea', 'Patrol Craft', 'Coastal and offshore patrol vessels');
 INSERT OR IGNORE INTO subcategories VALUES ('cruiser', 'sea', 'Cruiser', 'Large multi-mission surface combatants');
+INSERT OR IGNORE INTO subcategories VALUES ('battleship', 'sea', 'Battleship', 'Capital ships armed with heavy guns');
+INSERT OR IGNORE INTO subcategories VALUES ('battlecruiser', 'sea', 'Battlecruiser', 'Heavily armed, lightly armoured capital ships');
+INSERT OR IGNORE INTO subcategories VALUES ('auxiliary', 'sea', 'Auxiliary', 'Support, expeditionary and logistics vessels');
 
 -- Subcategories: Munitions
 INSERT OR IGNORE INTO subcategories VALUES ('aam', 'munition', 'Air-to-Air Missile', 'Air-launched anti-aircraft missiles');
@@ -58,6 +69,8 @@ INSERT OR IGNORE INTO subcategories VALUES ('bomb-unguided', 'munition', 'Unguid
 INSERT OR IGNORE INTO subcategories VALUES ('torpedo', 'munition', 'Torpedo', 'Anti-submarine and anti-ship torpedoes');
 INSERT OR IGNORE INTO subcategories VALUES ('atgm', 'munition', 'Anti-Tank Guided Missile', 'Anti-armor missiles');
 INSERT OR IGNORE INTO subcategories VALUES ('artillery-round', 'munition', 'Artillery Round', 'Shells and projectiles');
+INSERT OR IGNORE INTO subcategories VALUES ('loitering-munition', 'munition', 'Loitering Munition', 'One-way attack and loitering unmanned munitions');
+INSERT OR IGNORE INTO subcategories VALUES ('rocket-artillery', 'munition', 'Rocket Artillery', 'Unguided and guided artillery rockets');
 
 -- Platform statuses
 INSERT OR IGNORE INTO platform_statuses VALUES ('in_production', 'In Production', 'Currently being manufactured');
@@ -67,6 +80,7 @@ INSERT OR IGNORE INTO platform_statuses VALUES ('retired', 'Retired', 'No longer
 INSERT OR IGNORE INTO platform_statuses VALUES ('prototype', 'Prototype', 'In development or testing phase');
 INSERT OR IGNORE INTO platform_statuses VALUES ('cancelled', 'Cancelled', 'Program cancelled before production');
 INSERT OR IGNORE INTO platform_statuses VALUES ('reserve', 'Reserve/Storage', 'In reserve or long-term storage');
+INSERT OR IGNORE INTO platform_statuses VALUES ('in_development', 'In Development', 'Known programme in development, not yet in operational service');
 
 -- Major countries (will be expanded)
 INSERT OR IGNORE INTO countries VALUES ('US', 'United States', 'NATO');
@@ -99,6 +113,8 @@ INSERT OR IGNORE INTO countries VALUES ('CS', 'Czechoslovakia', 'Historical');
 INSERT OR IGNORE INTO countries VALUES ('IR', 'Iran', 'Middle East');
 INSERT OR IGNORE INTO countries VALUES ('KP', 'North Korea', 'Asia-Pacific');
 INSERT OR IGNORE INTO countries VALUES ('ZA', 'South Africa', 'Africa');
+INSERT OR IGNORE INTO countries VALUES ('BE', 'Belgium', 'NATO');
+INSERT OR IGNORE INTO countries VALUES ('CA', 'Canada', 'NATO');
 
 -- Major conflicts reference
 INSERT OR IGNORE INTO conflicts VALUES ('wwii-1939', 'World War II', 1939, 1945, 'Global', 'Global conflict');
@@ -118,3 +134,23 @@ INSERT OR IGNORE INTO conflicts VALUES ('nagorno-karabakh-2020', 'Nagorno-Karaba
 INSERT OR IGNORE INTO conflicts VALUES ('gaza-2023', 'Israel-Hamas War', 2023, NULL, 'Middle East', NULL);
 INSERT OR IGNORE INTO conflicts VALUES ('indo-pak-1971', 'Indo-Pakistani War', 1971, 1971, 'South Asia', NULL);
 INSERT OR IGNORE INTO conflicts VALUES ('six-day-1967', 'Six-Day War', 1967, 1967, 'Middle East', NULL);
+INSERT OR IGNORE INTO conflicts VALUES ('wwi-1914', 'World War I', 1914, 1918, 'Global', 'Global conflict');
+INSERT OR IGNORE INTO conflicts VALUES ('soviet-afghan-1979', 'Soviet-Afghan War', 1979, 1989, 'Central Asia', NULL);
+
+-- Historical eras (V4.0)
+INSERT OR IGNORE INTO eras (era_id, era_name, start_year, end_year, description) VALUES
+    ('pioneer', 'Pioneer Era (1900-1913)', 1900, 1913, 'Early armoured, aviation and naval systems before the First World War'),
+    ('wwi', 'First World War (1914-1918)', 1914, 1918, 'Systems entering service during the First World War'),
+    ('interwar', 'Interwar Period (1919-1938)', 1919, 1938, 'Systems entering service between the World Wars'),
+    ('wwii', 'Second World War (1939-1945)', 1939, 1945, 'Systems entering service during the Second World War'),
+    ('cold-war', 'Cold War (1946-1991)', 1946, 1991, 'Systems entering service between 1946 and 1991'),
+    ('post-cold-war', 'Post-Cold War (1992-2010)', 1992, 2010, 'Systems entering service between 1992 and 2010'),
+    ('modern', 'Modern Era (2011-present)', 2011, NULL, 'Systems entering service from 2011 onward or still in development');
+
+-- Role types (V4.0)
+INSERT OR IGNORE INTO role_types (role_type_id, role_type_name, description) VALUES
+    ('offensive', 'Offensive', 'Designed primarily to destroy targets'),
+    ('defensive', 'Defensive', 'Designed primarily to protect against attack'),
+    ('dual', 'Dual-Purpose', 'Performs both offensive and defensive roles'),
+    ('support', 'Support', 'Transport, logistics, utility and enabler roles'),
+    ('intelligence', 'Intelligence/ISR', 'Surveillance, reconnaissance, early warning and command-and-control');

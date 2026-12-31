@@ -27,6 +27,7 @@ python-dotenv>=1.0.0        # Environment variables
 # API layer (V2)
 fastapi>=0.104.0
 uvicorn>=0.24.0
+httpx2>=2.0.0             # TestClient transport required by starlette 1.x
 
 # Future versions
 # matplotlib>=3.8.0         # V3: Visualization

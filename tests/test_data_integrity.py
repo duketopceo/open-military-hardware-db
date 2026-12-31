@@ -2,10 +2,8 @@
 Data integrity tests for the military hardware database.
 Validates cross-table references, data completeness, and quality constraints.
 """
-import pytest
 import json
 from pathlib import Path
-
 
 DATA_DIR = Path(__file__).parent.parent / "data"
 

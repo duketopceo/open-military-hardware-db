@@ -7,8 +7,8 @@ import csv
 import json
 import logging
 import sqlite3
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
@@ -53,7 +53,13 @@ def flatten_platform(p: dict) -> dict:
         "production_end_year": p.get("production_end_year"),
         "units_built": p.get("units_built"),
         "units_built_approx": p.get("units_built_approx", False),
+        "retired_year": p.get("retired_year"),
+        "expected_service_year": p.get("expected_service_year"),
         "status_id": p.get("status_id"),
+        "role_type": p.get("role_type"),
+        "era_id": p.get("era_id"),
+        "tags": ";".join(p.get("tags") or []),
+        "data_notes": p.get("data_notes"),
         "description": (p.get("description") or "")[:200],  # Truncate for CSV
     }
 
@@ -110,7 +116,8 @@ def export_csv(platforms: list[dict], output_path: Path):
     priority_cols = [
         "platform_id", "common_name", "official_designation", "category_id",
         "subcategory_id", "manufacturer", "country_of_origin", "status_id",
-        "entered_service_year", "units_built",
+        "role_type", "era_id", "entered_service_year", "retired_year",
+        "expected_service_year", "units_built", "tags",
     ]
     other_cols = sorted(all_keys - set(priority_cols))
     columns = [c for c in priority_cols if c in all_keys] + other_cols
@@ -157,17 +164,35 @@ def export_sql_dump(platforms: list[dict], output_dir: Path):
 
     conn.commit()
 
+    fk_issues = conn.execute("PRAGMA foreign_key_check").fetchall()
+    if fk_issues:
+        conn.close()
+        raise ValueError(f"Foreign key violations during export: {fk_issues[:10]}")
+    db_count = conn.execute("SELECT COUNT(*) FROM platforms").fetchone()[0]
+    if db_count != len(platforms):
+        conn.close()
+        raise ValueError(f"Platform count mismatch: exported {db_count} of {len(platforms)}")
+
     # Generate SQL text dump
     with open(sql_path, "w", encoding="utf-8") as f:
-        f.write(f"-- Military Hardware Database SQL Dump\n")
+        f.write("-- Military Hardware Database SQL Dump\n")
         f.write(f"-- Generated: {datetime.now().isoformat()}\n")
         f.write(f"-- Platforms: {len(platforms)}\n\n")
-        for line in conn.iterdump():
-            f.write(f"{line}\n")
+        f.writelines(f"{line}\n" for line in conn.iterdump())
 
     conn.close()
     logger.info(f"Exported SQLite DB to {db_path}")
     logger.info(f"Exported SQL dump to {sql_path}")
+
+
+def _table_columns(cursor, table: str) -> set[str]:
+    """Return the insertable column names for a table (excluding surrogate keys)."""
+    excluded = {"spec_id", "econ_id", "platform_id"}
+    return {
+        row[1]
+        for row in cursor.execute(f"PRAGMA table_info({table})").fetchall()
+        if row[1] not in excluded
+    }
 
 
 def _insert_platform(cursor, p: dict):
@@ -179,8 +204,9 @@ def _insert_platform(cursor, p: dict):
          category_id, subcategory_id, manufacturer, country_of_origin,
          development_start_year, first_flight_year, entered_service_year,
          production_start_year, production_end_year, units_built, units_built_approx,
-         status_id, description)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+         retired_year, expected_service_year, status_id, role_type, era_id,
+         tags_json, data_notes, description)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         (
             p.get("platform_id"),
             p.get("common_name"),
@@ -197,15 +223,26 @@ def _insert_platform(cursor, p: dict):
             p.get("production_end_year"),
             p.get("units_built"),
             p.get("units_built_approx", False),
+            p.get("retired_year"),
+            p.get("expected_service_year"),
             p.get("status_id"),
+            p.get("role_type"),
+            p.get("era_id"),
+            json.dumps(p.get("tags") or []),
+            p.get("data_notes"),
             p.get("description"),
         ),
     )
 
     pid = p.get("platform_id")
 
-    # Specifications
-    specs = p.get("specifications", {})
+    # Specifications — only columns present in the relational schema are inserted;
+    # unknown keys are surfaced as a warning instead of failing the whole export.
+    spec_columns = _table_columns(cursor, "specifications")
+    specs = {k: v for k, v in p.get("specifications", {}).items() if k in spec_columns}
+    unknown_specs = set(p.get("specifications", {})) - spec_columns
+    if unknown_specs:
+        logger.warning("%s: dropping unknown specification keys %s", pid, sorted(unknown_specs))
     if specs:
         cols = list(specs.keys())
         vals = [specs[c] for c in cols]
@@ -216,8 +253,12 @@ def _insert_platform(cursor, p: dict):
             [pid] + vals,
         )
 
-    # Economics
-    econ = p.get("economics", {})
+    # Economics — same column filtering as specifications.
+    econ_columns = _table_columns(cursor, "economics")
+    econ = {k: v for k, v in p.get("economics", {}).items() if k in econ_columns}
+    unknown_econ = set(p.get("economics", {})) - econ_columns
+    if unknown_econ:
+        logger.warning("%s: dropping unknown economics keys %s", pid, sorted(unknown_econ))
     if econ:
         cols = list(econ.keys())
         vals = [econ[c] for c in cols]
@@ -321,6 +362,23 @@ def _insert_platform(cursor, p: dict):
 
 # ── Main entry point ──────────────────────────────────────────────────
 
+def _load_sipri_tables() -> None:
+    """Populate the SIPRI reference tables in the freshly rebuilt SQLite database.
+
+    export_sql_dump recreates the database from scratch, so the SIPRI import
+    must run after it. The migration is idempotent on a new database.
+    """
+    import importlib.util
+
+    migration_path = PROJECT_ROOT / "data" / "migrations" / "v3_0_sipri_integration.py"
+    spec = importlib.util.spec_from_file_location("v3_0_sipri_integration", migration_path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Cannot load SIPRI migration from {migration_path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.run()
+
+
 def export_all(json_input_path: Path, output_dir: Path = DATA_DIR):
     """Run all exports from a master JSON file."""
     platforms = load_dataset(json_input_path)
@@ -329,6 +387,7 @@ def export_all(json_input_path: Path, output_dir: Path = DATA_DIR):
     export_json(platforms, output_dir / "json" / "platforms.json")
     export_csv(platforms, output_dir / "csv" / "platforms.csv")
     export_sql_dump(platforms, output_dir / "sql")
+    _load_sipri_tables()
 
     logger.info("All exports complete")
 
