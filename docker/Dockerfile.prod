@@ -5,7 +5,7 @@
 # =============================================================================
 
 # -- Stage 1: Build frontend + Express server bundle --------------------------
-FROM node:20-alpine AS frontend-builder
+FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS frontend-builder
 
 WORKDIR /build
 COPY frontend/package.json frontend/package-lock.json ./
@@ -23,10 +23,10 @@ LABEL version="3.0.0"
 # Create non-root user FIRST (so --chown works on COPY steps below)
 RUN adduser --disabled-password --gecos "" appuser
 
-# Install Node.js 20 + curl for healthchecks
+# Install Node.js 24 + curl for healthchecks
 RUN apt-get update && \
     apt-get install -y --no-install-recommends curl gnupg && \
-    curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
+    curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
     apt-get install -y --no-install-recommends nodejs && \
     apt-get purge -y gnupg && \
     apt-get autoremove -y && \

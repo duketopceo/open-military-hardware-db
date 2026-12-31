@@ -4,7 +4,7 @@
 #        docker run -p 5001:5000 mildb:latest
 
 # ── Stage 1: Build frontend ──────────────────────────────────────────────────
-FROM node:20-slim AS frontend-builder
+FROM node:24-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS frontend-builder
 
 WORKDIR /build
 
@@ -34,10 +34,10 @@ LABEL maintainer="Open Military Hardware DB <https://github.com/duketopceo/open-
 LABEL description="Single-container deployment: FastAPI API + React/Express frontend"
 LABEL version="2.4.0"
 
-# Install Node.js 20
+# Install Node.js 24
 RUN apt-get update && \
     apt-get install -y --no-install-recommends curl && \
-    curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
+    curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
     apt-get install -y --no-install-recommends nodejs && \
     rm -rf /var/lib/apt/lists/*
 
